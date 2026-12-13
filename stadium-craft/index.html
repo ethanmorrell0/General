@@ -139,6 +139,8 @@ input[type=color]{width:40px;height:36px;border:0;padding:0;background:none;bord
       <label><input type="color" id="tc2" value="#ff7a1a">Away</label>
       <div class="row" id="mPre"></div>
     </div>
+    <div id="mTools"><h2>Tools</h2><div class="row"><button class="ghost" type="button" id="mHollow">Hollow out old stands</button></div>
+    <p class="help" style="margin-top:8px">Stands built before the hollow update are solid concrete underneath. This clears that fill in the open stadium, keeping each seat's step, a railing on top and steel supports. Save afterwards to keep it.</p></div>
     <h2>Saved stadiums</h2>
     <form class="row" id="mSaveRow"><input id="saveName" maxlength="40" placeholder="Stadium name" autocomplete="off"><button class="ghost" type="submit">Save</button></form>
     <div class="saves" id="mList" style="margin-top:8px"></div>
@@ -601,10 +603,16 @@ window.claude?.hot?.snapshot?.(()=>S.running?{save:pack()}:{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave();});
 setInterval(()=>{if(S.running&&!S.menu)autosave();},60000);
 
+function hollowStands(){begin();let n=0;const isRow=id=>id===11||id===12||id===25;
+ for(let z=0;z<D;z++)for(let x=0;x<W;x++)for(let y=3;y<=maxY;y++){const id=vox[I(x,y,z)];if(!(isRow(id)||id===10))continue;
+  if(vox[I(x,y-1,z)]!==3)continue;let solid=true;for(let k=y-2;k>=1;k--)if(vox[I(x,k,z)]!==3){solid=false;break;}if(!solid)continue;
+  const sup=id===10&&(x+z)%8===0;for(let k=y-2;k>=1;k--){setB(x,k,z,sup?13:0,true);n++;}}
+ end();return n;}
+
 /* ---------- world lifecycle ---------- */
 function afterLoad(){UNDO.length=0;S.boxStart=null;marker.visible=false;refreshPal();markAll();scan();
  $('#tc1').value=S.team[0];$('#tc2').value=S.team[1];syncButtons();renderBar();PL_.tx=S.center.x;PL_.tz=S.center.z;}
-function newWorld(kind){dropSel();OP=null;groundOnly();S.sport=kind;S.night=false;
+function newWorld(kind){S.saveName='';dropSel();OP=null;groundOnly();S.sport=kind;S.night=false;
  ({football:tFootball,soccer:tSoccer,basketball:tBasketball,sample:tSample,empty:()=>{S.center={x:128,z:128};spawn(128,110,Math.PI);}})[kind]();afterLoad();}
 function startPlay(){S.running=true;S.view='fp';closeMenu();setView('fp');}
 
@@ -743,22 +751,23 @@ function renderMenu(){
  $('#mTop').innerHTML=(S.running?'<button class="big" id="mResume">Resume building</button>':'')+(!S.running&&LS.get('sc.auto')?'<button class="big" id="mCont">Continue last stadium</button>':'')+(!S.running&&!LS.get('sc.auto')?'<button class="big" id="mPlay">Play the sample stadium</button>':'');
  $('#mCards').innerHTML=CARDS.map(([k,t,d])=>`<button class="card" data-k="${k}">${fieldSVG(k)}<b>${t}</b><small>${d}</small></button>`).join('');
  $('#mPre').innerHTML=PRESETS.map((p,i)=>`<button class="pre" data-i="${i}" aria-label="Preset ${i+1}"><i style="background:${p[0]}"></i><i style="background:${p[1]}"></i></button>`).join('');
- $('#mSaveRow').hidden=!S.running;
+ $('#mSaveRow').hidden=!S.running;$('#mTools').hidden=!S.running;
  const l=saveList();$('#mList').innerHTML=l.length?l.map(n=>{let d='';try{const t=JSON.parse(LS.get('sc.save.'+n)||'{}').t;if(t)d=new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){}
   const e=n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<div class="sv"><div>${e}<small>${d}</small></div><button data-load="${e}">Load</button><button class="del" data-del="${e}">Delete</button></div>`}).join(''):'<p class="empty">No saved stadiums yet. Saves stay on this device.</p>';
 }
-function openMenu(){if(SEL.lift)commitMove();autosave();S.menu=true;renderMenu();$('#menu').hidden=false;$('#ui').hidden=true;$('#saveName').value='';}
+function openMenu(){if(SEL.lift)commitMove();autosave();S.menu=true;renderMenu();$('#menu').hidden=false;$('#ui').hidden=true;$('#saveName').value=S.saveName||'';}
 function closeMenu(){S.menu=false;$('#menu').hidden=true;$('#ui').hidden=false;hint('fp','Drag to look. Touch the lower left to walk. Tap a block to build on it.');}
 $('#menu').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='mResume'){closeMenu();return;}
+ if(t.id==='mHollow'){const n=hollowStands();closeMenu();toast(n?'Cleared '+n.toLocaleString()+' blocks of fill. Open the menu and Save to keep it. Undo reverses it.':'No solid stands found.',4500);return;}
  if(t.id==='mPlay'){newWorld('sample');startPlay();return;}
  if(t.id==='mCont'){try{unpack(JSON.parse(LS.get('sc.auto')));startPlay();}catch(err){toast('Could not open the last stadium.');}return;}
  if(t.dataset.k){if(S.running)autosave();newWorld(t.dataset.k);startPlay();return;}
  if(t.dataset.i){const p=PRESETS[+t.dataset.i];setTeam(p[0],p[1]);return;}
- if(t.dataset.load){try{unpack(JSON.parse(LS.get('sc.save.'+t.dataset.load)));startPlay();toast('Loaded '+t.dataset.load);}catch(err){toast('That save could not be opened.');}return;}
+ if(t.dataset.load){try{unpack(JSON.parse(LS.get('sc.save.'+t.dataset.load)));S.saveName=t.dataset.load;startPlay();toast('Loaded '+t.dataset.load);}catch(err){toast('That save could not be opened.');}return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Confirm';return;}
   LS.del('sc.save.'+t.dataset.del);LS.set('sc.saves',JSON.stringify(saveList().filter(x=>x!==t.dataset.del)));renderMenu();}});
-$('#mSaveRow').addEventListener('submit',e=>{e.preventDefault();const n=$('#saveName').value.trim()||('Stadium '+(saveList().length+1));if(saveAs(n)){renderMenu();toast('Saved '+n);}});
+$('#mSaveRow').addEventListener('submit',e=>{e.preventDefault();const n=$('#saveName').value.trim()||('Stadium '+(saveList().length+1));if(saveAs(n)){S.saveName=n;renderMenu();$('#saveName').value=n;toast('Saved '+n);}});
 function setTeam(a,b){S.team=[a,b];$('#tc1').value=a;$('#tc2').value=b;refreshPal();markAll();scan();renderBar();renderMenu();}
 $('#tc1').addEventListener('input',e=>setTeam(e.target.value,S.team[1]));
 $('#tc2').addEventListener('input',e=>setTeam(S.team[0],e.target.value));
