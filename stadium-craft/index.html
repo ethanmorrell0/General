@@ -341,8 +341,8 @@ const QD=[[-1,-1],[1,-1],[1,1],[-1,1]],QN=['northwest','northeast','southeast','
 function quadAt(x,z){return QD.findIndex(q=>q[0]===(x>=S.center.x?1:-1)&&q[1]===(z>=S.center.z?1:-1));}
 function cornerB(metric){return (x,y,z,o,f)=>{const [qx,qz]=QD[f],R0=o.inner,r=o.rows,N=R0+r+2;
  for(let a=0;a<=N;a++)for(let b=0;b<=N;b++){const i=Math.floor(metric(a+.5,b+.5)-R0);if(i<0||i>r)continue;const X=x+qx*a,Z=z+qz*b;
-  if(i===r){for(let h=0;h<=r;h++)setB(X,y+h,Z,h===r?10:3);continue;}
-  for(let h=0;h<i;h++)setB(X,y+h,Z,3);setB(X,y+i,Z,a===b?25:(((i/6)|0)%2?12:11));}};}
+  if(i===r){setB(X,y+r-1,Z,3);setB(X,y+r,Z,10);if((a+b)%8===0)for(let h=0;h<r-1;h++)setB(X,y+h,Z,13);continue;}
+  if(i>0)setB(X,y+i-1,Z,3);setB(X,y+i,Z,a===b?25:(((i/6)|0)%2?12:11));}};}
 const PREFABS={
  cornerC:{n:'Corner stand, curved',corner:1,p:{rows:[2,24,12,1],inner:[0,30,0,1]},b:cornerB((a,b)=>Math.hypot(a,b))},
  cornerA:{n:'Corner stand, angled',corner:1,p:{rows:[2,24,12,1],inner:[0,30,0,1]},b:cornerB((a,b)=>Math.max(a,b,(a+b)*.7071))},
@@ -378,9 +378,10 @@ const PREFABS={
    for(let v=0;v<=8;v++)P_(u,L+5,v,v===0?9:3);if(!side&&(u+hw)%5===2)P_(u,L+5,5,18);}}},
  seats:{n:'Seat section',p:{width:[4,60,16,2],rows:[2,24,10,1]},b(P_,o){const w=o.width,r=o.rows,hw=w>>1;
   for(let u=-hw;u<w-hw;u++){const aisle=w>=10&&((u+hw)%10===5);
-   for(let i=0;i<r;i++){for(let h=0;h<i;h++)P_(u,h,i,3);P_(u,i,i,aisle?25:(((i/6)|0)%2?12:11));}
-   for(let h=0;h<=r;h++)P_(u,h,r,h===r?10:3);}}},
- stairs:{n:'Staircase',p:{width:[1,8,3,1],height:[2,30,8,1]},b(P_,o){const hw=o.width>>1;for(let u=-hw;u<o.width-hw;u++)for(let i=0;i<o.height;i++){for(let h=0;h<i;h++)P_(u,h,i,3);P_(u,i,i,25);}}},
+   for(let i=0;i<r;i++){if(i>0)P_(u,i-1,i,3);P_(u,i,i,aisle?25:(((i/6)|0)%2?12:11));}
+   P_(u,r-1,r,3);P_(u,r,r,10);
+   if((u+hw)%8===0||u===w-hw-1)for(let h=0;h<r-1;h++)P_(u,h,r,13);}}},
+ stairs:{n:'Staircase',p:{width:[1,8,3,1],height:[2,30,8,1]},b(P_,o){const hw=o.width>>1;for(let u=-hw;u<o.width-hw;u++){for(let i=0;i<o.height;i++){if(i>0)P_(u,i-1,i,3);P_(u,i,i,25);}if(u===-hw||u===o.width-hw-1)for(let h=0;h<o.height-2;h++)P_(u,h,o.height,13);}}},
  roof:{n:'Roof canopy',p:{width:[6,60,20,2],depth:[3,30,10,1]},b(P_,o){const w=o.width,hw=w>>1;
   for(let h=0;h<4;h++){P_(-hw,h,1,13);P_(w-hw-1,h,1,13);}
   for(let u=-hw;u<w-hw;u++)for(let v=1;v>=-(o.depth-2);v--)P_(u,4,v,(Math.abs(v)%4===2)?14:13);}},
