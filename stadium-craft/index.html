@@ -139,13 +139,13 @@ input[type=color]{width:40px;height:36px;border:0;padding:0;background:none;bord
       <label><input type="color" id="tc2" value="#ff7a1a">Away</label>
       <div class="row" id="mPre"></div>
     </div>
-    <div id="mTools"><h2>Tools</h2><div class="row"><button class="ghost" type="button" id="mHollow">Hollow out old stands</button></div>
-    <p class="help" style="margin-top:8px">Stands built before the hollow update are solid concrete underneath. This clears that fill in the open stadium, keeping each seat's step, a railing on top and steel supports. Save afterwards to keep it.</p></div>
+    <div id="mTools"><h2>Tools</h2><div class="row"><button class="ghost" type="button" id="mHollow">Clean up stands</button></div>
+    <p class="help" style="margin-top:8px">Stands built before the hollow update are solid concrete underneath. Stands from earlier versions are solid underneath or stand on steel pillars. This clears the fill and pillars in the open stadium, keeping each seat's step and the railing on top. Save afterwards to keep it.</p></div>
     <h2>Saved stadiums</h2>
     <form class="row" id="mSaveRow"><input id="saveName" maxlength="40" placeholder="Stadium name" autocomplete="off"><button class="ghost" type="submit">Save</button></form>
     <div class="saves" id="mList" style="margin-top:8px"></div>
     <h2>How to play</h2>
-    <p class="help">Drag anywhere to look around and use the joystick that appears under your left thumb to walk. Tap a block to build on it. Fly lifts you off the ground. Plan gives an overhead view: drag to pan, pinch to zoom, twist with two fingers to rotate. Box mode fills everything between two taps. Prefabs face the field automatically, and corner stands fan out from the corner you tap. In Erase, turn on Area erase to clear an exact width, depth and height. Select lets you tap anything you built, or pick an area with two taps, then move, rotate, copy, paste or delete it.</p>
+    <p class="help">Drag anywhere to look around and use the joystick that appears under your left thumb to walk. Tap a block to build on it. Fly lifts you off the ground. Plan gives an overhead view: drag to pan, pinch to zoom, twist with two fingers to rotate. Box mode fills everything between two taps. Prefabs face the field automatically, Floor lays a flat slab in any material, and corner stands fan out from the corner you tap. In Erase, turn on Area erase to clear an exact width, depth and height. Select lets you tap anything you built, or pick an area with two taps, then move, rotate, copy, paste or delete it.</p>
   </div>
 </div>
 
@@ -343,9 +343,12 @@ const QD=[[-1,-1],[1,-1],[1,1],[-1,1]],QN=['northwest','northeast','southeast','
 function quadAt(x,z){return QD.findIndex(q=>q[0]===(x>=S.center.x?1:-1)&&q[1]===(z>=S.center.z?1:-1));}
 function cornerB(metric){return (x,y,z,o,f)=>{const [qx,qz]=QD[f],R0=o.inner,r=o.rows,N=R0+r+2;
  for(let a=0;a<=N;a++)for(let b=0;b<=N;b++){const i=Math.floor(metric(a+.5,b+.5)-R0);if(i<0||i>r)continue;const X=x+qx*a,Z=z+qz*b;
-  if(i===r){setB(X,y+r-1,Z,3);setB(X,y+r,Z,10);if((a+b)%8===0)for(let h=0;h<r-1;h++)setB(X,y+h,Z,13);continue;}
+  if(i===r){setB(X,y+r-1,Z,3);setB(X,y+r,Z,10);continue;}
   if(i>0)setB(X,y+i-1,Z,3);setB(X,y+i,Z,a===b?25:(((i/6)|0)%2?12:11));}};}
+const FLOOR_MATS=[3,4,8,6,7,1,13,14,9,10,24,26,5,22,23,2];
 const PREFABS={
+ floor:{n:'Floor',abs:1,mat:1,p:{width:[1,128,16,1],depth:[1,128,16,1]},b(x,y,z,o){const id=FLOOR_MATS[o.mat||0],x0=x-((o.width-1)>>1),z0=z-((o.depth-1)>>1);
+  for(let dz=0;dz<o.depth;dz++)for(let dx=0;dx<o.width;dx++)setB(x0+dx,y,z0+dz,id);}},
  cornerC:{n:'Corner stand, curved',corner:1,p:{rows:[2,24,12,1],inner:[0,30,0,1]},b:cornerB((a,b)=>Math.hypot(a,b))},
  cornerA:{n:'Corner stand, angled',corner:1,p:{rows:[2,24,12,1],inner:[0,30,0,1]},b:cornerB((a,b)=>Math.max(a,b,(a+b)*.7071))},
  cornerS:{n:'Corner stand, square',corner:1,p:{rows:[2,24,12,1],inner:[0,30,0,1]},b:cornerB((a,b)=>Math.max(a,b))},
@@ -381,9 +384,8 @@ const PREFABS={
  seats:{n:'Seat section',p:{width:[4,60,16,2],rows:[2,24,10,1]},b(P_,o){const w=o.width,r=o.rows,hw=w>>1;
   for(let u=-hw;u<w-hw;u++){const aisle=w>=10&&((u+hw)%10===5);
    for(let i=0;i<r;i++){if(i>0)P_(u,i-1,i,3);P_(u,i,i,aisle?25:(((i/6)|0)%2?12:11));}
-   P_(u,r-1,r,3);P_(u,r,r,10);
-   if((u+hw)%8===0||u===w-hw-1)for(let h=0;h<r-1;h++)P_(u,h,r,13);}}},
- stairs:{n:'Staircase',p:{width:[1,8,3,1],height:[2,30,8,1]},b(P_,o){const hw=o.width>>1;for(let u=-hw;u<o.width-hw;u++){for(let i=0;i<o.height;i++){if(i>0)P_(u,i-1,i,3);P_(u,i,i,25);}if(u===-hw||u===o.width-hw-1)for(let h=0;h<o.height-2;h++)P_(u,h,o.height,13);}}},
+   P_(u,r-1,r,3);P_(u,r,r,10);}}},
+ stairs:{n:'Staircase',p:{width:[1,8,3,1],height:[2,30,8,1]},b(P_,o){const hw=o.width>>1;for(let u=-hw;u<o.width-hw;u++){for(let i=0;i<o.height;i++){if(i>0)P_(u,i-1,i,3);P_(u,i,i,25);}}}},
  roof:{n:'Roof canopy',p:{width:[6,60,20,2],depth:[3,30,10,1]},b(P_,o){const w=o.width,hw=w>>1;
   for(let h=0;h<4;h++){P_(-hw,h,1,13);P_(w-hw-1,h,1,13);}
   for(let u=-hw;u<w-hw;u++)for(let v=1;v>=-(o.depth-2);v--)P_(u,4,v,(Math.abs(v)%4===2)?14:13);}},
@@ -403,8 +405,8 @@ const PREFABS={
  sgoal:{n:'Soccer goal',p:{},b(P_){for(let h=0;h<3;h++){P_(-4,h,0,5);P_(4,h,0,5);}for(let u=-4;u<=4;u++)P_(u,3,0,5);
   for(let u=-4;u<=4;u++)for(let h=0;h<=3;h++)P_(u,h,2,15);for(let v=1;v<=2;v++){for(let h=0;h<=3;h++){P_(-4,h,v,15);P_(4,h,v,15);}for(let u=-3;u<=3;u++)P_(u,3,v,15);}}},
  hoop:{n:'Basketball hoop',p:{},b(P_){for(let h=0;h<5;h++)P_(0,h,2,13);P_(0,4,1,13);for(let u=-1;u<=1;u++)for(let h=3;h<=4;h++)P_(u,h,0,14);P_(0,3,-1,17);}}};
-const PREF_ORDER=['seats','cornerC','cornerA','cornerS','stairs','suites','skybox','press','lounge','roof','dome','light','board','fgoal','sgoal','hoop'];
-const pOpts={};for(const k in PREFABS){pOpts[k]={};for(const q in PREFABS[k].p)pOpts[k][q]=PREFABS[k].p[q][2];}
+const PREF_ORDER=['seats','floor','cornerC','cornerA','cornerS','stairs','suites','skybox','press','lounge','roof','dome','light','board','fgoal','sgoal','hoop'];
+const pOpts={};for(const k in PREFABS){pOpts[k]={mat:0};for(const q in PREFABS[k].p)pOpts[k][q]=PREFABS[k].p[q][2];}
 function placePrefab(name,x,y,z,f,o){const pf=PREFABS[name];const opt=Object.assign({},pOpts[name],o);const prev=CUR;CUR=newObj(pf.n);
  try{if(pf.abs||pf.corner){pf.b(x,y,z,opt,f);return;}
  const [bx,bz]=DIRS[f],lx=-bz,lz=bx;pf.b((u,h,v,id)=>setB(x+lx*u+bx*v,y+h,z+lz*u+bz*v,id),opt);}finally{CUR=prev;}}
@@ -605,8 +607,8 @@ setInterval(()=>{if(S.running&&!S.menu)autosave();},60000);
 
 function hollowStands(){begin();let n=0;const isRow=id=>id===11||id===12||id===25;
  for(let z=0;z<D;z++)for(let x=0;x<W;x++)for(let y=3;y<=maxY;y++){const id=vox[I(x,y,z)];if(!(isRow(id)||id===10))continue;
-  if(vox[I(x,y-1,z)]!==3)continue;let solid=true;for(let k=y-2;k>=1;k--)if(vox[I(x,k,z)]!==3){solid=false;break;}if(!solid)continue;
-  const sup=id===10&&(x+z)%8===0;for(let k=y-2;k>=1;k--){setB(x,k,z,sup?13:0,true);n++;}}
+  if(vox[I(x,y-1,z)]!==3)continue;if(y<3)continue;let solid=true;for(let k=y-2;k>=1;k--){const b=vox[I(x,k,z)];if(b!==3&&b!==13){solid=false;break;}}
+  if(!solid)continue;for(let k=y-2;k>=1;k--){setB(x,k,z,0);n++;}}
  end();return n;}
 
 /* ---------- world lifecycle ---------- */
@@ -698,8 +700,9 @@ function renderBar(){const bar=$('#bar');
   return `<button class="sw${id===S.sel?' on':''}" data-b="${id}" aria-label="${b.n}" style="background:${c}${b.glass?';opacity:.65':''}"></button>`}).join('');}
  syncButtons();renderOpts();}
 $('#bar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.p){S.prefab=t.dataset.p;renderBar();hint('pf','Tap where it goes. Prefabs turn to face the field.');}
+ if(t.dataset.p){S.prefab=t.dataset.p;if(S.prefab!=='floor')hint('pf','Tap where it goes. Prefabs turn to face the field.');renderBar();}
  else{S.sel=+t.dataset.b;if(S.mode==='erase')S.mode='build';renderBar();}});
+const blockCss=id=>{const b=B[id];return b.t!==undefined?S.team[b.t]:b.c;};
 const stepHTML=(k,label,val)=>`<div class="stp"><b>${label}</b><button data-k="${k}" data-d="-1" aria-label="Less ${label}">−</button><span>${val}</span><button data-k="${k}" data-d="1" aria-label="More ${label}">+</button></div>`;
 function renderOpts(){const el=$('#opts');
  if(S.mode==='erase'){const A=S.area;let h=`<button class="pb${A.on?' go':''}" id="areaT">Area erase${A.on?': on':''}</button>`;
@@ -709,7 +712,8 @@ function renderOpts(){const el=$('#opts');
  if(S.mode!=='prefab')return;
  const pf=PREFABS[S.prefab],o=pOpts[S.prefab];
  el.innerHTML=Object.keys(pf.p).map(k=>stepHTML(k,k[0].toUpperCase()+k.slice(1),o[k])).join('')+
-  (pf.abs?'<span class="lbl">Centered where you tap</span>':pf.corner?`<button id="facing">Corner: ${S.facing<0?'auto':QN[S.facing]}</button>`:`<button id="facing">Facing: ${S.facing<0?'auto':FACE_NAMES[S.facing]}</button>`);
+  (pf.mat?`<button id="fmat" class="pb"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;background:${blockCss(FLOOR_MATS[o.mat])}"></i>${B[FLOOR_MATS[o.mat]].n}</button>`:'')+(pf.abs?'<span class="lbl">Centered where you tap</span>':pf.corner?`<button id="facing">Corner: ${S.facing<0?'auto':QN[S.facing]}</button>`:`<button id="facing">Facing: ${S.facing<0?'auto':FACE_NAMES[S.facing]}</button>`);
+ if(S.prefab==='floor')hint('fl','Tap the ground, or the top of a stand to lay a floor at that height. Tap the material button to change it.');
  if(pf.corner)hint('cn','Tap the corner of the field. The stand fans out away from it.');}
 function stepOpt(k,d){
  if(k[0]==='a'&&k.length===2){const kk=k[1];S.area[kk]=Math.max(1,Math.min(64,S.area[kk]+d));updateAreaBox();}
@@ -717,6 +721,7 @@ function stepOpt(k,d){
  renderOpts();}
 $('#opts').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='facing'){S.facing=S.facing>=3?-1:S.facing+1;renderOpts();return;}
+ if(t.id==='fmat'){const o=pOpts[S.prefab];o.mat=(o.mat+1)%FLOOR_MATS.length;renderOpts();return;}
  if(t.id==='areaT'){S.area.on=!S.area.on;syncButtons();if(S.area.on)toast('Set the size, then tap a block. The area is centered on it and goes up from it.',3800);S.area.at=null;updateAreaBox();syncButtons();renderOpts();return;}
  if(t.id==='areaGo'){eraseArea();return;}
  if(t.id==='areaX'){S.area.at=null;updateAreaBox();renderOpts();return;}
@@ -759,7 +764,7 @@ function openMenu(){if(SEL.lift)commitMove();autosave();S.menu=true;renderMenu()
 function closeMenu(){S.menu=false;$('#menu').hidden=true;$('#ui').hidden=false;hint('fp','Drag to look. Touch the lower left to walk. Tap a block to build on it.');}
 $('#menu').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='mResume'){closeMenu();return;}
- if(t.id==='mHollow'){const n=hollowStands();closeMenu();toast(n?'Cleared '+n.toLocaleString()+' blocks of fill. Open the menu and Save to keep it. Undo reverses it.':'No solid stands found.',4500);return;}
+ if(t.id==='mHollow'){const n=hollowStands();closeMenu();toast(n?'Cleared '+n.toLocaleString()+' blocks of fill and pillars. Open the menu and Save to keep it. Undo reverses it.':'Nothing to clean up. Your stands are already hollow.',4500);return;}
  if(t.id==='mPlay'){newWorld('sample');startPlay();return;}
  if(t.id==='mCont'){try{unpack(JSON.parse(LS.get('sc.auto')));startPlay();}catch(err){toast('Could not open the last stadium.');}return;}
  if(t.dataset.k){if(S.running)autosave();newWorld(t.dataset.k);startPlay();return;}
