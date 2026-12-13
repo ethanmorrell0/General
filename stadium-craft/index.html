@@ -31,18 +31,24 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #top>*{pointer-events:auto}
 #top .sp{flex:1;pointer-events:none}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.seg button{height:36px;padding:0 9px;border-radius:9px;background:transparent;font-size:14px;color:var(--dim)}
+.seg button{height:36px;padding:0 8px;border-radius:9px;background:transparent;font-size:14px;color:var(--dim)}
 .seg button.on{background:var(--acc);color:#1b0d00}
 #side{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 62px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #side>*{pointer-events:auto;width:60px;padding:0 4px}
-@media (orientation:landscape) and (max-height:520px){#side{flex-direction:row;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 64px)}}
+@media (orientation:landscape) and (max-height:520px){#side{flex-direction:row;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px)}}
 #bottom{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #bottom>*{pointer-events:auto}
 #move{align-self:flex-end;display:flex;gap:8px}
 #move button{width:58px;height:58px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-size:14px}
 #move button.on{background:var(--sky);color:#04121f}
 #move button:active{background:var(--acc);color:#1b0d00}
-#opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;align-self:flex-start;max-width:100%}
+#opts,#selp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;align-self:flex-start;max-width:100%}
+.pb{height:38px;padding:0 12px;border-radius:9px;background:var(--panel2);font-size:14px}
+.pb.go{background:var(--acc);color:#1b0d00}
+.pb.del{background:#d6332b}
+.pb.ar{width:42px;padding:0;font-size:18px}
+#selp .lbl{font-size:14px;color:var(--dim);padding:0 4px}
+#selp .nm{font-size:14px;padding:0 4px}
 .stp{display:flex;align-items:center;gap:4px;font-size:14px}
 .stp b{font-weight:600;color:var(--dim)}
 .stp span{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
@@ -98,11 +104,11 @@ input[type=color]{width:40px;height:36px;border:0;padding:0;background:none;bord
 <div id="ui" hidden>
   <div id="top">
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="seg" id="modes"><button data-m="build" class="on">Build</button><button data-m="erase">Erase</button><button data-m="paint">Paint</button><button data-m="prefab">Prefab</button></div>
+    <div class="seg" id="modes"><button data-m="build" class="on">Build</button><button data-m="erase">Erase</button><button data-m="paint">Paint</button><button data-m="prefab">Prefab</button><button data-m="select">Select</button></div>
     <div class="sp"></div>
-    <button class="ib" id="bUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   </div>
   <div id="side">
+    <button class="ib" id="bUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="bView">Plan</button>
     <button class="ib" id="bBox">Box</button>
     <button class="ib" id="bRot" hidden>Rotate</button>
@@ -113,6 +119,7 @@ input[type=color]{width:40px;height:36px;border:0;padding:0;background:none;bord
   <div id="bottom">
     <div id="move"><button id="bFly">Fly</button><button id="bDown" hidden>Down</button><button id="bUp" hidden>Up</button><button id="bJump">Jump</button></div>
     <div id="opts" hidden></div>
+    <div id="selp" hidden></div>
     <div id="selName"></div>
     <div id="bar"></div>
   </div>
@@ -136,7 +143,7 @@ input[type=color]{width:40px;height:36px;border:0;padding:0;background:none;bord
     <form class="row" id="mSaveRow"><input id="saveName" maxlength="40" placeholder="Stadium name" autocomplete="off"><button class="ghost" type="submit">Save</button></form>
     <div class="saves" id="mList" style="margin-top:8px"></div>
     <h2>How to play</h2>
-    <p class="help">Drag anywhere to look around and use the joystick that appears under your left thumb to walk. Tap a block to build on it. Fly lifts you off the ground. Plan gives an overhead view: drag to pan, pinch to zoom, twist with two fingers to rotate. Box mode fills everything between two taps. Prefabs face the field automatically.</p>
+    <p class="help">Drag anywhere to look around and use the joystick that appears under your left thumb to walk. Tap a block to build on it. Fly lifts you off the ground. Plan gives an overhead view: drag to pan, pinch to zoom, twist with two fingers to rotate. Box mode fills everything between two taps. Prefabs face the field automatically. Select lets you tap anything you built, then move, rotate, copy or delete the whole thing.</p>
   </div>
 </div>
 
@@ -156,6 +163,8 @@ const vox=new Uint8Array(W*D*H);
 const I=(x,y,z)=>(y*D+z)*W+x;
 const get=(x,y,z)=>(x<0||y<0||z<0||x>=W||y>=H||z>=D)?0:vox[I(x,y,z)];
 let maxY=0;
+const own=new Uint16Array(W*D*H);const OBJ=new Map();let nextObj=1,CUR=0;
+function newObj(n){if(nextObj>65534)nextObj=1;const id=nextObj++;OBJ.set(id,{n});return id;}
 
 /* ---------- blocks ---------- */
 const B=[null,
@@ -247,16 +256,16 @@ function processDirty(budget){const t=performance.now();for(const ci of DIRTY){D
 
 /* ---------- editing + undo ---------- */
 let OP=null;const UNDO=[];
-function setB(x,y,z,id){
+function setB(x,y,z,id,keep){
  if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return;
  if(y===0&&id===0)return;
- const i=I(x,y,z),o=vox[i];if(o===id)return;
- if(OP)OP.push(i,o);vox[i]=id;if(id&&y>maxY)maxY=y;dirtyAt(x,z);
+ const i=I(x,y,z),o=vox[i],oo=own[i],no=id?(keep?oo:CUR):0;if(o===id&&oo===no)return;
+ if(OP)OP.push(i,o,oo);vox[i]=id;own[i]=no;if(id&&y>maxY)maxY=y;if(o!==id)dirtyAt(x,z);
 }
+function revert(op){for(let k=op.length-3;k>=0;k-=3){const i=op[k];const x=i%W,z=((i/W)|0)%D,y=(i/(W*D))|0;vox[i]=op[k+1];own[i]=op[k+2];if(op[k+1]&&y>maxY)maxY=y;dirtyAt(x,z);}}
 function begin(){OP=[];}
 function end(){if(OP&&OP.length){UNDO.push(OP);if(UNDO.length>40)UNDO.shift();changed();}OP=null;}
-function undo(){const op=UNDO.pop();if(!op){toast('Nothing to undo');return;}
- for(let k=op.length-2;k>=0;k-=2){const i=op[k];const x=i%W,z=((i/W)|0)%D,y=(i/(W*D))|0;vox[i]=op[k+1];if(op[k+1]&&y>maxY)maxY=y;dirtyAt(x,z);}changed();}
+function undo(){if(SEL.lift){cancelMove();return;}const op=UNDO.pop();if(!op){toast('Nothing to undo');return;}if(SEL.oid)deselect();revert(op);changed();}
 let scanT=0;function changed(){clearTimeout(scanT);scanT=setTimeout(scan,500);}
 
 /* ---------- ground templates ---------- */
@@ -265,7 +274,7 @@ const rect0=(x0,z0,x1,z1,id)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)g0(
 const outline0=(x0,z0,x1,z1,id)=>{for(let x=x0;x<=x1;x++){g0(x,z0,id);g0(x,z1,id)}for(let z=z0;z<=z1;z++){g0(x0,z,id);g0(x1,z,id)}};
 const ring0=(cx,cz,r,id,ok)=>{const R=Math.ceil(r)+1;for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){if(Math.abs(Math.hypot(dx,dz)-r)<.5&&(!ok||ok(cx+dx,cz+dz)))g0(cx+dx,cz+dz,id)}};
 const disc0=(cx,cz,r,id)=>{const R=Math.ceil(r);for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)if(Math.hypot(dx,dz)<=r)g0(cx+dx,cz+dz,id)};
-function groundOnly(){vox.fill(0);for(let z=0;z<D;z++)for(let x=0;x<W;x++)vox[I(x,0,z)]=1;maxY=0;}
+function groundOnly(){vox.fill(0);own.fill(0);OBJ.clear();nextObj=1;for(let z=0;z<D;z++)for(let x=0;x<W;x++)vox[I(x,0,z)]=1;maxY=0;}
 function spawn(x,z,yaw){P.x=x+.5;P.z=z+.5;P.y=1;P.yaw=yaw;P.pitch=-.08;P.vy=0;P.fly=false;}
 function tFootball(){
  const cx=128,cz=128,x0=cx-60,z0=cz-27;
@@ -351,9 +360,9 @@ const PREFABS={
  hoop:{n:'Basketball hoop',p:{},b(P_){for(let h=0;h<5;h++)P_(0,h,2,13);P_(0,4,1,13);for(let u=-1;u<=1;u++)for(let h=3;h<=4;h++)P_(u,h,0,14);P_(0,3,-1,17);}}};
 const PREF_ORDER=['seats','stairs','roof','dome','light','board','fgoal','sgoal','hoop'];
 const pOpts={};for(const k in PREFABS){pOpts[k]={};for(const q in PREFABS[k].p)pOpts[k][q]=PREFABS[k].p[q][2];}
-function placePrefab(name,x,y,z,f,o){const pf=PREFABS[name];const opt=Object.assign({},pOpts[name],o);
- if(pf.abs){pf.b(x,y,z,opt);return;}
- const [bx,bz]=DIRS[f],lx=-bz,lz=bx;pf.b((u,h,v,id)=>setB(x+lx*u+bx*v,y+h,z+lz*u+bz*v,id),opt);}
+function placePrefab(name,x,y,z,f,o){const pf=PREFABS[name];const opt=Object.assign({},pOpts[name],o);const prev=CUR;CUR=newObj(pf.n);
+ try{if(pf.abs){pf.b(x,y,z,opt);return;}
+ const [bx,bz]=DIRS[f],lx=-bz,lz=bx;pf.b((u,h,v,id)=>setB(x+lx*u+bx*v,y+h,z+lz*u+bz*v,id),opt);}finally{CUR=prev;}}
 
 /* ---------- raycast ---------- */
 function rayVox(o,d,maxT){
@@ -385,6 +394,7 @@ function tap(sx,sy){
  const h=rayVox(rc.ray.origin,rc.ray.direction,S.view==='fp'?160:4000);if(!h)return;
  const pl=[h.x+h.n[0],h.y+h.n[1],h.z+h.n[2]],hit=[h.x,h.y,h.z],okP=pl[1]>=0&&pl[1]<H&&!(h.n[0]===0&&h.n[1]===0&&h.n[2]===0);
  const m=S.mode;
+ if(m==='select'){selTap(h,pl,hit,okP);return;}
  if(m==='prefab'){if(!okP)return;const f=S.facing<0?autoFacing(pl[0],pl[2]):S.facing;begin();placePrefab(S.prefab,pl[0],pl[1],pl[2],f,{});end();
   toast(PREFABS[S.prefab].n+' placed'+(PREFABS[S.prefab].abs?'':', facing '+FACE_NAMES[f]));return;}
  const cell=m==='build'?pl:hit;if(m==='build'&&!okP)return;
@@ -394,14 +404,77 @@ function tap(sx,sy){
   const lo=[0,1,2].map(i=>Math.min(a[i],b[i])),hi=[0,1,2].map(i=>Math.max(a[i],b[i]));
   const vol=(hi[0]-lo[0]+1)*(hi[1]-lo[1]+1)*(hi[2]-lo[2]+1);if(vol>300000){toast('That box is too big. Try a smaller area.');return;}
   begin();for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++)for(let x=lo[0];x<=hi[0];x++){const cur=get(x,y,z);
-   if(m==='build'){if(!cur&&!overlapsPlayer(x,y,z))setB(x,y,z,S.sel);}else if(m==='erase')setB(x,y,z,0);else if(cur)setB(x,y,z,S.sel);}
+   if(m==='build'){if(!cur&&!overlapsPlayer(x,y,z))setB(x,y,z,S.sel);}else if(m==='erase')setB(x,y,z,0);else if(cur)setB(x,y,z,S.sel,true);}
   end();toast(vol+' blocks '+(m==='build'?'filled':m==='erase'?'cleared':'painted'));return;}
  begin();
  if(m==='build'){if(overlapsPlayer(...cell)){OP=null;return;}setB(...cell,S.sel);}
- else if(m==='erase'){if(hit[1]===0)toast('The ground stays. Use Paint to change it.');setB(...hit,0);}
- else setB(...hit,S.sel);
+ else if(m==='erase'){if(hit[1]===0)toast('The ground stays. Use Paint to change it.');else if(own[I(...hit)])hint('er','Tip: use Select to move or delete a whole stand in one go.');setB(...hit,0);}
+ else setB(...hit,S.sel,true);
  end();
 }
+
+/* ---------- select / move ---------- */
+const SEL={oid:0,cells:null,px:0,pz:0,lb:null,lift:false,copy:false,dx:0,dy:0,dz:0,mesh:null};
+const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xff7a1a,depthTest:false}));
+selBox.renderOrder=6;selBox.visible=false;scene.add(selBox);
+const prevMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.82});
+function localBounds(){const b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const c of SEL.cells)for(let a=0;a<3;a++){if(c[a]<b[a])b[a]=c[a];if(c[a]>b[a+3])b[a+3]=c[a];}SEL.lb=b;}
+function updateSelBox(){if(!SEL.oid){selBox.visible=false;return;}const b=SEL.lb,ox=SEL.px+SEL.dx,oz=SEL.pz+SEL.dz,oy=SEL.dy;
+ selBox.position.set(ox+(b[0]+b[3]+1)/2,oy+(b[1]+b[4]+1)/2,oz+(b[2]+b[5]+1)/2);selBox.scale.set(b[3]-b[0]+1.15,b[4]-b[1]+1.15,b[5]-b[2]+1.15);selBox.visible=true;}
+function select(oid){
+ const lim=(maxY+1)*W*D,cells=[];let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9;
+ for(let i=0;i<lim;i++)if(own[i]===oid&&vox[i]){const x=i%W,z=((i/W)|0)%D,y=(i/(W*D))|0;cells.push([x,y,z,vox[i]]);if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(z<mnz)mnz=z;if(z>mxz)mxz=z;}
+ if(!cells.length){deselect();return;}
+ SEL.oid=oid;SEL.px=(mnx+mxx)>>1;SEL.pz=(mnz+mxz)>>1;SEL.cells=cells.map(c=>[c[0]-SEL.px,c[1],c[2]-SEL.pz,c[3]]);
+ SEL.lift=false;SEL.copy=false;SEL.dx=SEL.dy=SEL.dz=0;localBounds();updateSelBox();renderSel();}
+function deselect(){if(SEL.lift)commitMove();SEL.oid=0;SEL.cells=null;selBox.visible=false;renderSel();}
+function floodObj(h){const s0=I(h.x,h.y,h.z);const seen=new Set([s0]),st=[s0];
+ while(st.length){const i=st.pop();const x=i%W,z=((i/W)|0)%D,y=(i/(W*D))|0;
+  for(const [a,b,c] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const nx=x+a,ny=y+b,nz=z+c;if(nx<0||nz<0||nx>=W||nz>=D||ny<1||ny>=H)continue;
+   const j=I(nx,ny,nz);if(!vox[j]||own[j]||seen.has(j))continue;seen.add(j);st.push(j);}
+  if(seen.size>90000){toast('That build is too big to select in one piece.');return 0;}}
+ const oid=newObj('Your build');for(const i of seen)own[i]=oid;return oid;}
+function buildPreview(){
+ if(SEL.mesh){scene.remove(SEL.mesh);SEL.mesh.geometry.dispose();SEL.mesh=null;}
+ const K=(x,y,z)=>((x+512)*128+y)*1024+(z+512),set=new Set(SEL.cells.map(c=>K(c[0],c[1],c[2])));
+ const p=[],n=[],col=[];
+ for(const [x,y,z,id] of SEL.cells){const r=PAL[id*3],g=PAL[id*3+1],b=PAL[id*3+2];
+  for(const F of FACES){if(set.has(K(x+F.d[0],y+F.d[1],z+F.d[2])))continue;
+   for(const c of F.c){p.push(x+c[0],y+c[1],z+c[2]);n.push(...F.d);col.push(r*F.s,g*F.s,b*F.s);}}}
+ const q=p.length/12,idx=new Uint32Array(q*6);for(let i=0;i<q;i++){const b=i*4,o=i*6;idx[o]=b;idx[o+1]=b+1;idx[o+2]=b+2;idx[o+3]=b;idx[o+4]=b+2;idx[o+5]=b+3;}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(new THREE.BufferAttribute(idx,1));
+ SEL.mesh=new THREE.Mesh(geo,prevMat);SEL.mesh.renderOrder=2;scene.add(SEL.mesh);movePreview();}
+function movePreview(){if(SEL.mesh)SEL.mesh.position.set(SEL.px+SEL.dx,SEL.dy,SEL.pz+SEL.dz);updateSelBox();}
+function lift(copy){if(SEL.lift||!SEL.oid)return;SEL.copy=copy;begin();
+ if(!copy)for(const c of SEL.cells)setB(SEL.px+c[0],c[1],SEL.pz+c[2],0);
+ else SEL.dx=SEL.lb[3]-SEL.lb[0]+2;
+ SEL.lift=true;buildPreview();changed();renderSel();
+ hint('mv','Tap the ground to send it there, or nudge it with the arrows. Place when you are happy.');}
+function commitMove(){if(!SEL.lift)return;const oid=SEL.copy?newObj((OBJ.get(SEL.oid)||{n:'Your build'}).n):SEL.oid;const prev=CUR;CUR=oid;let lost=0;
+ for(const c of SEL.cells){const x=SEL.px+SEL.dx+c[0],y=c[1]+SEL.dy,z=SEL.pz+SEL.dz+c[2];if(x<0||z<0||x>=W||z>=D||y<0||y>=H){lost++;continue;}setB(x,y,z,c[3]);}
+ CUR=prev;end();if(SEL.mesh){scene.remove(SEL.mesh);SEL.mesh.geometry.dispose();SEL.mesh=null;}SEL.lift=false;
+ if(lost)toast(lost+' blocks went past the edge of the world. Undo to get them back.');select(oid);}
+function cancelMove(){if(!SEL.lift)return;const op=OP;OP=null;if(op)revert(op);if(SEL.mesh){scene.remove(SEL.mesh);SEL.mesh.geometry.dispose();SEL.mesh=null;}SEL.lift=false;changed();select(SEL.oid);}
+function dropSel(){if(SEL.mesh){scene.remove(SEL.mesh);SEL.mesh.geometry.dispose();SEL.mesh=null;}OP=null;SEL.lift=false;SEL.oid=0;selBox.visible=false;}
+function rotateSel(){if(!SEL.lift)lift(false);SEL.cells=SEL.cells.map(([x,y,z,b])=>[-z,y,x,b]);localBounds();buildPreview();}
+function nudge(d){const a=S.view==='fp'?P.yaw:PL_.a;let fx=-Math.sin(a),fz=-Math.cos(a);if(Math.abs(fx)>Math.abs(fz)){fx=Math.sign(fx);fz=0;}else{fz=Math.sign(fz);fx=0;}
+ const rx=-fz,rz=fx,v={f:[fx,fz],b:[-fx,-fz],r:[rx,rz],l:[-rx,-rz]}[d];SEL.dx+=v[0];SEL.dz+=v[1];movePreview();}
+function delSel(){if(SEL.lift)cancelMove();const n=SEL.cells.length;begin();for(const c of SEL.cells)setB(SEL.px+c[0],c[1],SEL.pz+c[2],0);end();SEL.oid=0;SEL.cells=null;selBox.visible=false;renderSel();toast('Deleted '+n.toLocaleString()+' blocks. Undo brings them back.');}
+function selTap(h,pl,hit,okP){
+ if(SEL.lift){if(!okP)return;SEL.dx=pl[0]-SEL.px;SEL.dz=pl[2]-SEL.pz;SEL.dy=pl[1]-SEL.lb[1];movePreview();return;}
+ const i=I(...hit);let oid=own[i];
+ if(!oid){if(hit[1]===0){if(SEL.oid)deselect();toast('Tap a stand, goal or anything you built.');return;}oid=floodObj(h);if(!oid)return;}
+ select(oid);}
+function renderSel(){const el=$('#selp');if(!el)return;
+ if(!SEL.oid){el.innerHTML='<span class="lbl">Tap a stand, goal or anything you built to select it.</span>';return;}
+ const nm=(OBJ.get(SEL.oid)||{n:'Your build'}).n,cnt=SEL.cells.length.toLocaleString();
+ if(!SEL.lift)el.innerHTML=`<span class="nm">${nm}, ${cnt} blocks</span><button class="pb go" data-a="move">Move</button><button class="pb" data-a="rot">Rotate</button><button class="pb" data-a="copy">Copy</button><button class="pb del" data-a="del">Delete</button><button class="pb" data-a="done">Done</button>`;
+ else el.innerHTML=`<button class="pb ar" data-a="l" aria-label="Left">←</button><button class="pb ar" data-a="f" aria-label="Away">↑</button><button class="pb ar" data-a="b" aria-label="Toward">↓</button><button class="pb ar" data-a="r" aria-label="Right">→</button><button class="pb" data-a="up">Raise</button><button class="pb" data-a="down">Lower</button><button class="pb" data-a="rot">Rotate</button><button class="pb go" data-a="place">Place</button><button class="pb" data-a="cancel">Cancel</button>`;}
+$('#selp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
+ if(a==='move')lift(false);else if(a==='copy')lift(true);else if(a==='rot')rotateSel();else if(a==='del')delSel();else if(a==='done')deselect();
+ else if(a==='place')commitMove();else if(a==='cancel')cancelMove();else if(a==='up'){SEL.dy++;movePreview();}else if(a==='down'){SEL.dy--;movePreview();}
+ else nudge(a);});
 
 /* ---------- fans + lights scan ---------- */
 const FU={uT:{value:0},uC:{value:new THREE.Vector2(128,128)}};
@@ -438,14 +511,14 @@ function applySky(){
 }
 
 /* ---------- save / load ---------- */
-function rle(a){let buf=new Uint8Array(1<<16),o=0;const n=a.length;let i=0;
+function rle(a,vb=1){let buf=new Uint8Array(1<<16),o=0;const n=a.length;let i=0;
  while(i<n){const v=a[i];let j=i+1;while(j<n&&a[j]===v&&j-i<65535)j++;const L=j-i;
-  if(o+3>buf.length){const nb=new Uint8Array(buf.length*2);nb.set(buf);buf=nb;}buf[o++]=v;buf[o++]=L&255;buf[o++]=L>>8;i=j;}
+  if(o+4>buf.length){const nb=new Uint8Array(buf.length*2);nb.set(buf);buf=nb;}buf[o++]=v&255;if(vb===2)buf[o++]=v>>8;buf[o++]=L&255;buf[o++]=L>>8;i=j;}
  let s='';for(let k=0;k<o;k+=8192)s+=String.fromCharCode.apply(null,buf.subarray(k,Math.min(o,k+8192)));return btoa(s);}
-function unrle(b64){const s=atob(b64);let i=0;vox.fill(0);for(let k=0;k<s.length;k+=3){const v=s.charCodeAt(k),L=s.charCodeAt(k+1)|(s.charCodeAt(k+2)<<8);if(v)vox.fill(v,i,i+L);i+=L;}
- maxY=0;for(let y=H-1;y>=0&&!maxY;y--){const a=y*W*D;for(let k=a;k<a+W*D;k++)if(vox[k]){maxY=y;break;}}}
-function pack(){return{v:1,sport:S.sport,center:S.center,team:S.team,night:S.night,fans:S.fans,p:{x:P.x,y:P.y,z:P.z,yaw:P.yaw,pitch:P.pitch,fly:P.fly},d:rle(vox),t:Date.now()};}
-function unpack(o){S.sport=o.sport;S.center=o.center;S.team=o.team;S.night=!!o.night;S.fans=o.fans!==false;Object.assign(P,o.p);P.vy=0;unrle(o.d);afterLoad();}
+function unrle(b64,a=vox,vb=1){const s=atob(b64);let i=0;a.fill(0);for(let k=0;k<s.length;k+=vb+2){const v=s.charCodeAt(k)|(vb===2?s.charCodeAt(k+1)<<8:0),L=s.charCodeAt(k+vb)|(s.charCodeAt(k+vb+1)<<8);if(v)a.fill(v,i,i+L);i+=L;}
+ if(a!==vox)return;maxY=0;for(let y=H-1;y>=0&&!maxY;y--){const a=y*W*D;for(let k=a;k<a+W*D;k++)if(vox[k]){maxY=y;break;}}}
+function pack(){return{v:1,sport:S.sport,center:S.center,team:S.team,night:S.night,fans:S.fans,p:{x:P.x,y:P.y,z:P.z,yaw:P.yaw,pitch:P.pitch,fly:P.fly},d:rle(vox),o:rle(own,2),objs:[...OBJ],nx:nextObj,t:Date.now()};}
+function unpack(o){S.sport=o.sport;S.center=o.center;S.team=o.team;S.night=!!o.night;S.fans=o.fans!==false;Object.assign(P,o.p);P.vy=0;dropSel();unrle(o.d);if(o.o)unrle(o.o,own,2);else own.fill(0);OBJ.clear();for(const [k,v] of (o.objs||[]))OBJ.set(k,v);nextObj=o.nx||1;afterLoad();}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function saveList(){try{return JSON.parse(LS.get('sc.saves')||'[]')}catch(e){return[]}}
 function saveAs(name){const l=saveList().filter(x=>x!==name);if(!LS.set('sc.save.'+name,JSON.stringify(pack()))){toast('Not enough room on this device to save.');return false;}l.unshift(name);LS.set('sc.saves',JSON.stringify(l));return true;}
@@ -457,7 +530,7 @@ setInterval(()=>{if(S.running&&!S.menu)autosave();},60000);
 /* ---------- world lifecycle ---------- */
 function afterLoad(){UNDO.length=0;S.boxStart=null;marker.visible=false;refreshPal();markAll();scan();
  $('#tc1').value=S.team[0];$('#tc2').value=S.team[1];syncButtons();renderBar();PL_.tx=S.center.x;PL_.tz=S.center.z;}
-function newWorld(kind){OP=null;groundOnly();S.sport=kind;S.night=false;
+function newWorld(kind){dropSel();OP=null;groundOnly();S.sport=kind;S.night=false;
  ({football:tFootball,soccer:tSoccer,basketball:tBasketball,sample:tSample,empty:()=>{S.center={x:128,z:128};spawn(128,110,Math.PI);}})[kind]();afterLoad();}
 function startPlay(){S.running=true;S.view='fp';closeMenu();setView('fp');}
 
@@ -533,9 +606,9 @@ function syncButtons(){
  $('#bView').textContent=S.view==='fp'?'Plan':'Walk';$('#bBox').classList.toggle('on',S.tool==='box');$('#bBox').hidden=S.mode==='prefab';
  $('#bNight').classList.toggle('on',S.night);$('#bFans').classList.toggle('on',S.fans);$('#bRot').hidden=S.view!=='plan';
  $('#move').hidden=S.view!=='fp';$('#bFly').classList.toggle('on',P.fly);$('#bJump').hidden=P.fly;$('#bUp').hidden=$('#bDown').hidden=!P.fly;
- $('#opts').hidden=S.mode!=='prefab';
- const nm=S.mode==='prefab'?PREFABS[S.prefab].n:S.mode==='erase'?'Erase: tap a block to remove it':(S.mode==='paint'?'Paint with ':'')+B[S.sel].n;
- $('#selName').textContent=nm+(S.tool==='box'&&S.mode!=='prefab'?' · box fill':'');
+ $('#opts').hidden=S.mode!=='prefab';$('#selp').hidden=S.mode!=='select';$('#bar').hidden=S.mode==='select';$('#bBox').hidden=S.mode==='prefab'||S.mode==='select';
+ const nm=S.mode==='select'?'Select':S.mode==='prefab'?PREFABS[S.prefab].n:S.mode==='erase'?'Erase: tap a block to remove it':(S.mode==='paint'?'Paint with ':'')+B[S.sel].n;
+ $('#selName').textContent=nm+(S.tool==='box'&&S.mode!=='prefab'&&S.mode!=='select'?' · box fill':'');
 }
 function renderBar(){const bar=$('#bar');
  if(S.mode==='prefab'){bar.classList.remove('dim');bar.innerHTML=PREF_ORDER.map(k=>`<button class="chip${k===S.prefab?' on':''}" data-p="${k}">${PREFABS[k].n}</button>`).join('');renderOpts();}
@@ -551,7 +624,7 @@ function renderOpts(){const pf=PREFABS[S.prefab],o=pOpts[S.prefab];
 $('#opts').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='facing'){S.facing=S.facing>=3?-1:S.facing+1;renderOpts();return;}
  const k=t.dataset.k,r=PREFABS[S.prefab].p[k];pOpts[S.prefab][k]=Math.max(r[0],Math.min(r[1],pOpts[S.prefab][k]+r[3]*(+t.dataset.d)));renderOpts();});
-function setMode(m){S.mode=m;S.boxStart=null;marker.visible=false;renderBar();}
+function setMode(m){if(S.mode==='select'&&m!=='select'&&SEL.oid)deselect();if(m==='select')renderSel();S.mode=m;S.boxStart=null;marker.visible=false;renderBar();}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('#bUndo').onclick=undo;
 $('#bView').onclick=()=>setView(S.view==='fp'?'plan':'fp');
@@ -581,7 +654,7 @@ function renderMenu(){
  const l=saveList();$('#mList').innerHTML=l.length?l.map(n=>{let d='';try{const t=JSON.parse(LS.get('sc.save.'+n)||'{}').t;if(t)d=new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){}
   const e=n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<div class="sv"><div>${e}<small>${d}</small></div><button data-load="${e}">Load</button><button class="del" data-del="${e}">Delete</button></div>`}).join(''):'<p class="empty">No saved stadiums yet. Saves stay on this device.</p>';
 }
-function openMenu(){autosave();S.menu=true;renderMenu();$('#menu').hidden=false;$('#ui').hidden=true;$('#saveName').value='';}
+function openMenu(){if(SEL.lift)commitMove();autosave();S.menu=true;renderMenu();$('#menu').hidden=false;$('#ui').hidden=true;$('#saveName').value='';}
 function closeMenu(){S.menu=false;$('#menu').hidden=true;$('#ui').hidden=false;hint('fp','Drag to look. Touch the lower left to walk. Tap a block to build on it.');}
 $('#menu').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='mResume'){closeMenu();return;}

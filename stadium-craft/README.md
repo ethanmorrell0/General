@@ -7,6 +7,7 @@ Open `index.html` in a mobile browser (or add it to your home screen).
 - Start from a sample stadium, a football field, soccer pitch, basketball court, or an empty lot (256 × 256 × 64 world)
 - First-person view (joystick + drag to look, jump/fly) or overhead plan view (pan, pinch, twist)
 - Build / Erase / Paint, box fill between two taps, undo
+- Select: tap any stand, prefab or hand-built structure to move, rotate, copy or delete it as one piece
 - Prefabs: seat sections with aisles, staircases, roof canopies, glass domes, light towers, scoreboards, football posts, soccer goals, hoops. They turn to face the field automatically
 - Team colors, fans that fill open seats (and do the wave), day/night with working floodlights
 - Saves stay on the device (localStorage), plus an autosave
