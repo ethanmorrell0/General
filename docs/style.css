@@ -61,3 +61,4 @@ input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 .phone .opt.sel{box-shadow:0 0 0 6px #fff}.phone .opt{min-height:80px;font-size:23px}.phone #send{width:100%;min-height:60px;font-size:21px}
 .dots::after{content:"";animation:d 1.6s steps(4) infinite}@keyframes d{25%{content:"."}50%{content:".."}75%{content:"..."}}
 @media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
+.tvbar{position:sticky;top:0;z-index:5;background:var(--gold);color:var(--ink);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:16px}.tvbar button{flex:none;padding:6px 14px;min-height:44px}

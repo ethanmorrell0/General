@@ -74,7 +74,7 @@ function host() {
   const qsOf = r => r.kind === 'map' ? cfg.places : r.qs;
 
   function setup() {
-    $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
+    $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${QUIZ.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I? places</h3><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
@@ -90,6 +90,7 @@ function host() {
       if (!save('xq3-cfg', cfg)) { cfg.places.pop(); return msg('There’s no room for more pictures in this browser.'); }
       setup();
     };
+    $('prac').onclick = () => { location.hash = 'practice'; };
     $('go').onclick = () => {
       const rounds = QUIZ.filter(r => qsOf(r).length && !cfg.off.includes(r.id));
       if (!rounds.length) return msg('Choose at least one round.');
@@ -231,10 +232,11 @@ function host() {
 }
 
 // ================= PHONE =================
-function phone(room, key) {
-  let me = load('xq3-me', null); if (me?.room !== room) me = { id: rid(8), name: me?.name || '', pic: '', room, joined: false };
+function phone(room, key, link = connect) {
+  const real = link === connect;
+  let me = real ? load('xq3-me', null) : null; if (me?.room !== room) me = { id: rid(8), name: me?.name || '', pic: '', room, joined: false };
   let M = null, send = null, sent = {}, joker = null, pick = null, sig = '', heard = 0, map = null;
-  const keep = () => save('xq3-me', me), post = m => send?.({ id: me.id, ...m });
+  const keep = () => real && save('xq3-me', me), post = m => send?.({ id: me.id, ...m });
   const join = () => post({ t: 'join', name: me.name, pic: me.pic });
   const answered = () => M?.t === 'ask' && (sent.q === M.id || M.done.includes(me.id));
   function got(m) {
@@ -289,11 +291,38 @@ function phone(room, key) {
     scrollTo(0, 0);
   }
   draw();
-  connect(room, key, 'down', 'up', got).then(f => { send = f; setInterval(retry, 1200); });
+  link(room, key, 'down', 'up', got).then(f => { send = f; setInterval(retry, 1200); });
+}
+
+// ================= PRACTICE =================
+// The real phone screens, with a pretend TV that runs on this device and moves
+// on by itself. Nothing is sent or saved.
+async function pretendTV(room, key, hear, say, got) {
+  const R = QUIZ.find(r => r.id === 'y2026'), qs = R.qs.slice(0, 3).map(q => ({ q: q.q, o: shuffle(q.o) }));
+  const steps = [{ t: 'lobby', tv: 'The QR code, with everyone’s faces popping up as they join.' }, { t: 'intro', r: 0, rname: R.name, tv: `Round 1: ${R.name}` },
+    ...qs.map((q, i) => ({ t: 'ask', id: '0.' + i, kind: 'choice', o: q.o, n: i + 1, of: 3, rname: R.name, tv: q.q })),
+    { t: 'over', tv: 'Everyone’s guesses, then the right answers, then the leaderboard.' }, { t: 'intro', r: 1, rname: 'Where Am I?', tv: 'Round 2: Where Am I?' },
+    { t: 'ask', id: '1.0', kind: 'map', n: 1, of: 1, rname: 'Where Am I?', tv: 'A Street View screenshot. For practice, find Donaghmore.' }, { t: 'end', tv: 'The winner!' }];
+  let i = 0, who = [], done = [], jokers = {}, seq = 0, timer = null;
+  const bar = document.createElement('div'); bar.className = 'tvbar'; document.body.prepend(bar);
+  const cast = () => got({ ...steps[i], seq: ++seq, in: who, done, jokers, kicked: [] });
+  const show = () => {
+    bar.innerHTML = `<p><b>On the TV:</b> ${esc(steps[i].tv)}</p><button class="alt" id="leave">Leave practice</button>`;
+    $('leave').onclick = () => { location.hash = ''; };
+    cast();
+  };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (i === steps.length - 1) return; i++; done = []; show(); if (['intro', 'over'].includes(steps[i].t)) later(6000); }, ms); };
+  show(); setInterval(cast, 1000);
+  return m => {
+    if (m.t === 'join' && !who.length) { who = [m.id]; cast(); later(3500); }
+    if (m.t === 'joker' && jokers[m.id] == null) { jokers = { [m.id]: m.r }; cast(); }
+    if (m.t === 'ans' && m.q === steps[i].id && !done.length) { done = [m.id]; cast(); later(3000); }
+  };
 }
 
 const m = location.hash.match(/^#([0-9a-f]{12})\.([0-9a-f]{32})$/);
 addEventListener('hashchange', () => location.reload());
 if (!window.isSecureContext) $app.innerHTML = '<h1>Open this page with https</h1><p>The link needs to start with https:// to work.</p>';
+else if (location.hash === '#practice') phone('practice', '', pretendTV);
 else if (m) phone(m[1], m[2]); else host();
 }
