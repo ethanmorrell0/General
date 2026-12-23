@@ -15,11 +15,11 @@ const QUIZ = [
   ] },
   { id: 'kelgar', name: 'Northern Cryogenics and Kelgar', blurb: 'How well do you know the business?', qs: [] },
   { id: 'gables', name: 'The Gables', blurb: 'Table for one round, please.', qs: [] },
-  { id: 'history', name: 'History', blurb: 'A long time ago…', qs: [
-    { q: 'In what year did the Titanic sink?', o: ['1912', '1908', '1910', '1914'] },
-    { q: 'Hugh O’Neill, Earl of Tyrone, had his main stronghold in which town?', o: ['Dungannon', 'Omagh', 'Cookstown', 'Strabane'] },
-    { q: 'In the Flight of the Earls in 1607, which lough did they sail from?', o: ['Lough Swilly', 'Lough Foyle', 'Strangford Lough', 'Carlingford Lough'], n: 'They left from Rathmullan in Donegal.' },
-    { q: 'Which Irish leader was shot dead at Béal na Bláth in 1922?', o: ['Michael Collins', 'Arthur Griffith', 'James Connolly', 'Éamon de Valera'] },
+  { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
+    { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991'] },
+    { q: 'Who was the first person to walk on the Moon?', o: ['Neil Armstrong', 'Buzz Aldrin', 'Yuri Gagarin', 'Michael Collins'], n: 'Michael Collins was there too. He stayed in orbit while the others landed.' },
+    { q: 'Which Roman town was buried when Mount Vesuvius erupted in AD 79?', o: ['Pompeii', 'Carthage', 'Verona', 'Ravenna'] },
+    { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War'], n: 'So it really lasted 116 years.' },
     { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy'] }
   ] },
   { id: 'eskragh', name: 'The Eskragh Round', blurb: 'One for the locals.', qs: [] }

@@ -90,7 +90,7 @@ function host() {
       const rounds = QUIZ.filter(r => qsOf(r).length && !cfg.off.includes(r.id));
       if (!rounds.length) return msg('Choose at least one round.');
       if (S && !confirm('Start a new quiz? The last one’s players and scores will be cleared.')) return;
-      S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
+      S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
         if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
         const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n };
       }) })) };
@@ -111,6 +111,7 @@ function host() {
     const R = S.rounds[r], Q = R.qs[q], A = Object.entries(S.ans[r + '.' + q] || {}), out = {};
     if (R.kind === 'map') { const d = A.map(([id, v]) => [id, km(v, Q.at)]); for (const [id, x] of d) out[id] = [100, 50, 25][d.filter(y => y[1] < x).length] || 0; }
     else for (const [id, v] of A) out[id] = v === Q.a ? 100 : 0;
+    for (const id in out) if (S.jokers[id] === r) out[id] *= 2;
     return out;
   }
   function table(upTo) {
@@ -122,6 +123,7 @@ function host() {
   function cast() {
     if (!send) return;
     const s = cur(), m = { seq: Date.now(), t: s.t, in: Object.keys(S.players), kicked: S.kicked };
+    if (s.t === 'intro') Object.assign(m, { r: s.r, rname: S.rounds[s.r].name, jokers: S.jokers });
     if (s.t === 'ask') { const R = S.rounds[s.r]; Object.assign(m, { id: qid(s), kind: R.kind, o: R.qs[s.q].o, n: s.q + 1, of: R.qs.length, rname: R.name, done: Object.keys(S.ans[qid(s)] || {}) }); }
     send(m);
   }
@@ -136,6 +138,7 @@ function host() {
       return cast();
     }
     const s = cur();
+    if (m.t === 'joker' && s.t === 'intro' && m.r === s.r && S.players[m.id] && !Object.hasOwn(S.jokers, m.id)) { S.jokers[m.id] = s.r; persist(); cast(); jokers(); return; }
     if (m.t !== 'ans' || s.t !== 'ask' || m.q !== qid(s) || !S.players[m.id]) return;
     const R = S.rounds[s.r], ok = R.kind === 'map' ? Array.isArray(m.a) && m.a.length === 2 && m.a.every(Number.isFinite) && Math.abs(m.a[0]) <= 90 && Math.abs(m.a[1]) <= 180 : Number.isInteger(m.a) && m.a >= 0 && m.a < R.qs[s.q].o.length;
     if (!ok) return;
@@ -152,6 +155,10 @@ function host() {
     el.innerHTML = people().map(([id, p]) => `<button data-k="${esc(id)}" class="${s.t === 'ask' && !Object.hasOwn(A, id) ? 'wait' : ''}">${face(p)}${esc(p.name)}</button>`).join('');
     $('count').textContent = s.t === 'ask' ? `${n} of ${people().length} answered` : people().length ? `${people().length} in so far` : 'Scan the code, take a selfie and add your name.';
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (s.t === 'lobby' && confirm(`Remove ${S.players[b.dataset.k].name}?`)) { if (!S.players[b.dataset.k].bot) S.kicked.push(b.dataset.k); delete S.players[b.dataset.k]; persist(); cast(); crowd(); } });
+  }
+  function jokers() {
+    const el = $('jokers'), s = cur(); if (!el) return;
+    el.innerHTML = people().filter(([id]) => S.jokers[id] === s.r).map(([, p]) => `<div>${face(p)}🃏 ${esc(p.name)}</div>`).join('');
   }
   // Pretend players, for a trial run on your own.
   function bots() {
@@ -176,7 +183,7 @@ function host() {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
       <details><summary>Testing it on your own?</summary><div class="row"><button class="alt" id="bots">Add three pretend players</button><a href="${esc(joinURL())}" target="_blank" style="color:#fff">Open a player’s phone in a new tab</a></div></details>${local && !testRelay ? '<p>This copy is only on this computer, so phones can’t open it.</p>' : ''}</div></div>`;
-    } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p></div>`; }
+    } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
       h = top + `<div class="mid" style="width:100%">${R.kind === 'map' ? pic() : `<div class="opts">${Q.o.map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`}</div><p class="note" id="count"></p><div class="crowd small" id="crowd"></div>`;
@@ -191,10 +198,10 @@ function host() {
       if (none.length) h += `<p>No answer from ${none.join(', ')}.</p>`;
     } else {
       const t = table(s.r), fin = s.t === 'end', w = t.filter(x => x.v === t[0].v); next = fin ? '' : 'Next round';
-      h = `<div class="mid" style="width:100%">${fin && t.length ? `<div class="crowd" style="justify-content:center">${w.map(p => `<div>${face(p)}</div>`).join('')}</div>` : ''}<h1>${fin ? t.length ? `${w.map(p => esc(p.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'}!` : 'That’s the quiz!' : 'Leaderboard'}</h1><div class="board ${t.length > 6 ? 'two' : ''}">${t.map(p => `<div class="${t[0].v && p.v === t[0].v ? 'lead' : ''}"><span>${1 + t.filter(x => x.v > p.v).length}</span><span class="row" style="flex-wrap:nowrap">${face(p)}<span>${esc(p.name)}</span></span><span>+${p.g}</span><span>${p.v}</span></div>`).join('')}</div></div>`;
+      h = `<div class="mid" style="width:100%">${fin && t.length ? `<div class="crowd" style="justify-content:center">${w.map(p => `<div>${face(p)}</div>`).join('')}</div>` : ''}<h1>${fin ? t.length ? `${w.map(p => esc(p.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'}!` : 'That’s the quiz!' : 'Leaderboard'}</h1><div class="board ${t.length > 6 ? 'two' : ''}">${t.map(p => `<div class="${t[0].v && p.v === t[0].v ? 'lead' : ''}"><span>${1 + t.filter(x => x.v > p.v).length}</span><span class="row" style="flex-wrap:nowrap">${face(p)}<span>${esc(p.name)}${S.jokers[p.id] === s.r ? ' 🃏' : ''}</span></span><span>+${p.g}</span><span>${p.v}</span></div>`).join('')}</div></div>`;
     }
     $app.innerHTML = h + `<div class="bar"><button class="alt" id="full">Full screen</button>${S.i >= 0 ? '<button class="alt" id="back">Back</button>' : '<button class="alt" id="quit">Setup</button>'}${next ? `<button id="next">${next}</button>` : ''}</div>`;
-    scrollTo(0, 0); crowd();
+    scrollTo(0, 0); crowd(); jokers();
     if (next) $('next').onclick = () => { if (s.t === 'lobby' && !people().length) $('count').textContent = 'Wait for at least one person to join first.'; else go(1); };
     if ($('back')) $('back').onclick = () => go(-1);
     if ($('quit')) $('quit').onclick = () => location.reload();
@@ -222,7 +229,7 @@ function host() {
 // ================= PHONE =================
 function phone(room, key) {
   let me = load('xq3-me', null); if (me?.room !== room) me = { id: rid(8), name: me?.name || '', pic: '', room, joined: false };
-  let M = null, send = null, sent = {}, pick = null, sig = '', heard = 0, map = null;
+  let M = null, send = null, sent = {}, joker = null, pick = null, sig = '', heard = 0, map = null;
   const keep = () => save('xq3-me', me), post = m => send?.({ id: me.id, ...m });
   const join = () => post({ t: 'join', name: me.name, pic: me.pic });
   const answered = () => M?.t === 'ask' && (sent.q === M.id || M.done.includes(me.id));
@@ -239,10 +246,11 @@ function phone(room, key) {
   function retry() {
     if (me.joined && !M) join();
     if (M?.t === 'ask' && sent.q === M.id && !M.done.includes(me.id)) post({ t: 'ans', q: sent.q, a: sent.a });
+    if (M?.t === 'intro' && joker === M.r && !Object.hasOwn(M.jokers, me.id)) post({ t: 'joker', r: joker });
     if (heard && Date.now() - heard > 9000 && !$net.textContent) $net.textContent = 'Waiting for the TV. Keep this page open.';
   }
   function draw() {
-    const view = !me.joined ? 'join' : !M?.in.includes(me.id) ? 'joining' : M.t === 'ask' ? answered() ? 'sent' + M.id : 'ask' + M.id : M.t === 'lobby' ? 'lobby' : M.t === 'end' ? 'end' : 'watch';
+    const view = !me.joined ? 'join' : !M?.in.includes(me.id) ? 'joining' : M.t === 'ask' ? answered() ? 'sent' + M.id : 'ask' + M.id : M.t === 'lobby' ? 'lobby' : M.t === 'end' ? 'end' : M.t === 'intro' && (M.jokers[me.id] ?? joker) === M.r ? 'joked' + M.r : M.t === 'intro' && !Object.hasOwn(M.jokers, me.id) ? 'intro' + M.r : 'watch';
     if (view === sig) return; sig = view;
     map?.remove(); map = null; $app.className = 'phone';
     const wait = (a, b) => `<div class="mid"><img class="face selfie" src="${esc(me.pic)}" alt="Your selfie"><h1>${a}</h1><p class="note dots">${b}</p></div>`;
@@ -262,7 +270,11 @@ function phone(room, key) {
     else if (view === 'lobby') $app.innerHTML = wait(`You’re in, ${esc(me.name)}`, 'Waiting for the quiz to start');
     else if (view.startsWith('sent')) $app.innerHTML = wait('Answer’s in', 'Waiting for the next question');
     else if (view === 'end') $app.innerHTML = `<div class="mid"><img class="face selfie" src="${esc(me.pic)}" alt="Your selfie"><h1>That’s the quiz!</h1><p class="note">Happy Christmas, ${esc(me.name)}.</p></div>`;
-    else if (view === 'watch') $app.innerHTML = wait('Look at the TV', 'Waiting for the next question');
+    else if (view.startsWith('joked')) $app.innerHTML = wait('🃏 Joker played', 'Double points this round. Waiting for the first question');
+    else if (view.startsWith('intro')) {
+      $app.innerHTML = `<div class="mid"><p class="note">Next up</p><h1>${esc(M.rname)}</h1><button id="jk">🃏 Play my joker</button><p>It doubles your points for this round. You only get one.</p><p class="note dots">Waiting for the first question</p></div>`;
+      $('jk').onclick = () => { joker = M.r; post({ t: 'joker', r: joker }); draw(); };
+    } else if (view === 'watch') $app.innerHTML = wait('Look at the TV', 'Waiting for the next question');
     else {
       $app.innerHTML = `<p>${esc(M.rname)}, question ${M.n} of ${M.of}</p>${M.kind === 'map' ? '<h2>Tap the map to drop your pin</h2><div class="map" id="pm"></div>' : `<div class="opts">${M.o.map((o, i) => `<button class="opt" aria-pressed="false" data-o="${i}">${optHTML(o, i)}</button>`).join('')}</div>`}<button id="send" disabled>Submit</button>`;
       const choose = v => { pick = v; $('send').disabled = false; };
