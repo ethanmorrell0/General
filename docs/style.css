@@ -48,3 +48,16 @@ label{display:block}
 .phone .num{font-size:34px;text-align:center;font-weight:800}
 input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 @media(max-width:760px){.lobby{grid-template-columns:1fr;justify-items:center;text-align:center}.names{justify-content:center}.board.two{grid-template-columns:1fr}}
+.face{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none;display:block;background:var(--deep)}
+.crowd{display:flex;flex-wrap:wrap;gap:16px}.crowd>*{display:grid;justify-items:center;gap:4px;font-weight:800;background:none;color:#fff;padding:0;min-height:0;font-size:17px;max-width:110px;overflow-wrap:anywhere}
+.crowd .face{width:84px;height:84px}.crowd.small .face{width:56px;height:56px}.wait{opacity:.35}
+.guess{display:grid;gap:10px;align-content:start}.guess .opt{width:100%}.who{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.who span{display:flex;align-items:center;gap:6px;background:var(--deep);border-radius:99px;padding:3px 12px 3px 3px;font-size:17px}
+.guess:nth-child(4n+1) .opt{background:var(--red)}.guess:nth-child(4n+2) .opt{background:#2b5fb8}.guess:nth-child(4n+3) .opt{background:#7a3fa0}.guess:nth-child(4n) .opt{background:#b4540a}
+.board div{align-items:center}.board div.lead{background:var(--gold);color:var(--ink)}.board div:first-child:not(.lead){background:var(--deep);color:#fff}
+.map{width:100%;height:56vh;border-radius:18px;color:#12261f;z-index:1}.phone .map{height:56dvh}.panel .map{height:300px}
+.pin{display:grid;justify-items:center}.pin .face{border-color:var(--gold)}.phone .crowd .face,.phone .selfie{width:170px;height:170px;border-width:6px}
+.shoot{position:relative;display:grid;justify-items:center;gap:12px;cursor:pointer}.shoot input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.shoot:focus-within{outline:4px solid #fff;border-radius:18px}
+.shoot b{background:#fff;color:var(--ink);border-radius:14px;padding:12px 22px}.blank{width:170px;height:170px;border-radius:50%;border:6px dashed #fff;display:grid;place-items:center;font-size:70px}
+.phone .opt.sel{box-shadow:0 0 0 6px #fff}.phone .opt{min-height:80px;font-size:23px}.phone #send{width:100%;min-height:60px;font-size:21px}
+.dots::after{content:"";animation:d 1.6s steps(4) infinite}@keyframes d{25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
