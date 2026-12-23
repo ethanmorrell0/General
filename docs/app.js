@@ -183,7 +183,7 @@ function host() {
     map?.remove(); map = null;
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q]; let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
-    const pic = () => { const p = cfg.places[Q.place]; return p ? `<img class="pic" style="max-height:46vh" src="${esc(p.img)}" alt="The mystery place">` : ''; };
+    const pic = () => { const p = cfg.places[Q.place]; return p ? `<img class="pic" style="max-height:40vh" src="${esc(p.img)}" alt="The mystery place">` : ''; };
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
@@ -198,7 +198,7 @@ function host() {
       const none = people().filter(([id]) => !Object.hasOwn(A, id)).map(([, p]) => esc(p.name));
       if (R.kind === 'map') {
         const near = Object.entries(A).filter(([id]) => S.players[id]).map(([id, v]) => ({ id, d: km(v, Q.at) })).sort((a, b) => a.d - b.d);
-        h = top + `<div class="map" id="gm"></div>${rev ? `<h2>${esc(Q.name)}</h2><div class="who">${near.map(x => `<span>${face(S.players[x.id])}${esc(S.players[x.id].name)}, ${far(x.d)}${pts[x.id] ? `, +${pts[x.id]}` : ''}</span>`).join('')}</div>` : ''}`;
+        h = top + `<div class="${rev ? 'beside' : ''}"><div class="map tall" id="gm"></div>${rev ? `<div><h3>${esc(Q.name)}</h3><div class="who list">${near.map(x => `<span>${face(S.players[x.id])}<b>${esc(S.players[x.id].name)}</b>${far(x.d)}${pts[x.id] ? ` <mark>+${pts[x.id]}</mark>` : ''}</span>`).join('')}</div></div>` : ''}</div>`;
       } else h = top + `<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${rev && Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
       if (none.length) h += `<p>No answer from ${none.join(', ')}.</p>`;
     } else {
