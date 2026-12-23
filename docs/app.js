@@ -54,9 +54,13 @@ async function shrink(file, max, square) {
     return c.toDataURL('image/jpeg', .72);
   } finally { URL.revokeObjectURL(url); }
 }
-function makeMap(el) {
-  const map = L.map(el, { worldCopyJump: true }).setView([54.2, -6.8], 6);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+// The area for "Where am I?": Dungannon, Donaghmore, Castlecaulfield, Granville.
+const AREA = [[54.453, -6.857], [54.566, -6.747]];
+// "locked" keeps the map on that area: zoom in freely, but not out or away.
+function makeMap(el, locked) {
+  const map = L.map(el, { zoomSnap: .25 }).fitBounds(AREA);
+  if (locked) map.setMinZoom(map.getZoom()).setMaxBounds(L.latLngBounds(AREA).pad(.4));
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
   return map;
 }
 const dot = (map, at, color) => L.circleMarker(at, { radius: 11, color: '#fff', weight: 4, fillColor: color, fillOpacity: 1 }).addTo(map);
@@ -72,10 +76,10 @@ function host() {
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${QUIZ.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
-    <section class="panel"><h3>Where Am I? places</h3><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="Times Square, New York"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
+    <section class="panel"><h3>Where Am I? places</h3><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
-    let at = null, mark = null; const m = makeMap($('pm'));
+    let at = null, mark = null; const m = makeMap($('pm'), true);
     m.on('click', e => { const p = e.latlng.wrap(); at = [p.lat, p.lng]; mark?.remove(); mark = dot(m, at, '#cf2233'); });
     $app.querySelectorAll('[data-r]').forEach(c => c.onchange = () => { cfg.off = cfg.off.filter(x => x !== c.dataset.r); if (!c.checked) cfg.off.push(c.dataset.r); save('xq3-cfg', cfg); });
     $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cfg.places.splice(b.dataset.d, 1); save('xq3-cfg', cfg); setup(); });
@@ -171,7 +175,7 @@ function host() {
   function botsAnswer() {
     const s = cur(); if (s.t !== 'ask') return; const R = S.rounds[s.r], A = S.ans[qid(s)] ||= {};
     const p = people().find(([id, p]) => p.bot && !Object.hasOwn(A, id)); if (!p || Math.random() < .5) return;
-    A[p[0]] = R.kind === 'map' ? [51 + Math.random() * 5, -10 + Math.random() * 8] : Math.floor(Math.random() * R.qs[s.q].o.length); persist(); crowd(); cast();
+    A[p[0]] = R.kind === 'map' ? [54.46 + Math.random() * .1, -6.85 + Math.random() * .1] : Math.floor(Math.random() * R.qs[s.q].o.length); persist(); crowd(); cast();
   }
 
   function draw() {
@@ -211,7 +215,7 @@ function host() {
       map = makeMap($('gm')); const A = S.ans[qid(s)] || {}, at = [];
       for (const [id, v] of Object.entries(A)) if (S.players[id]) { at.push(v); L.marker(v, { icon: L.divIcon({ className: 'pin', html: face(S.players[id]), iconSize: [44, 44] }), title: S.players[id].name }).addTo(map); }
       if (s.t === 'answer') { at.push(Q.at); for (const v of Object.values(A)) L.polyline([v, Q.at], { color: '#cf2233', weight: 3, dashArray: '6 8' }).addTo(map); dot(map, Q.at, '#cf2233').bindTooltip(document.createTextNode(Q.name).textContent.replace(/[&<>]/g, ''), { permanent: true, direction: 'top', offset: [0, -10] }); }
-      if (at.length) map.fitBounds(at, { padding: [60, 60], maxZoom: 12, animate: false });
+      if (at.length) map.fitBounds(at, { padding: [60, 60], maxZoom: 16, animate: false });
     }
   }
   const joinURL = () => location.origin + location.pathname + (testRelay ? location.search : '') + '#' + S.room + '.' + S.key;
@@ -276,10 +280,10 @@ function phone(room, key) {
       $('jk').onclick = () => { joker = M.r; post({ t: 'joker', r: joker }); draw(); };
     } else if (view === 'watch') $app.innerHTML = wait('Look at the TV', 'Waiting for the next question');
     else {
-      $app.innerHTML = `<p>${esc(M.rname)}, question ${M.n} of ${M.of}</p>${M.kind === 'map' ? '<h2>Tap the map to drop your pin</h2><div class="map" id="pm"></div>' : `<div class="opts">${M.o.map((o, i) => `<button class="opt" aria-pressed="false" data-o="${i}">${optHTML(o, i)}</button>`).join('')}</div>`}<button id="send" disabled>Submit</button>`;
+      $app.innerHTML = `<p>${esc(M.rname)}, question ${M.n} of ${M.of}</p>${M.kind === 'map' ? '<h2>Zoom in and tap to drop your pin</h2><div class="map" id="pm"></div>' : `<div class="opts">${M.o.map((o, i) => `<button class="opt" aria-pressed="false" data-o="${i}">${optHTML(o, i)}</button>`).join('')}</div>`}<button id="send" disabled>Submit</button>`;
       const choose = v => { pick = v; $('send').disabled = false; };
       $app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { choose(+b.dataset.o); $app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); });
-      if ($('pm')) { let mk; map = makeMap($('pm')); map.on('click', e => { const p = e.latlng.wrap(); mk?.remove(); mk = dot(map, e.latlng, '#cf2233'); choose([p.lat, p.lng]); }); }
+      if ($('pm')) { let mk; map = makeMap($('pm'), true); map.on('click', e => { const p = e.latlng.wrap(); mk?.remove(); mk = dot(map, e.latlng, '#cf2233'); choose([p.lat, p.lng]); }); }
       $('send').onclick = () => { if (pick == null) return; sent = { q: M.id, a: pick }; post({ t: 'ans', ...sent }); draw(); };
     }
     scrollTo(0, 0);
