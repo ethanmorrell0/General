@@ -54,7 +54,7 @@ input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 .guess{display:grid;gap:10px;align-content:start}.guess .opt{width:100%}.who{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.who span{display:flex;align-items:center;gap:6px;background:var(--deep);border-radius:99px;padding:3px 12px 3px 3px;font-size:17px}
 .guess:nth-child(4n+1) .opt{background:var(--red)}.guess:nth-child(4n+2) .opt{background:#2b5fb8}.guess:nth-child(4n+3) .opt{background:#7a3fa0}.guess:nth-child(4n) .opt{background:#b4540a}
 .board div{align-items:center}.board div.lead{background:var(--gold);color:var(--ink)}.board div:first-child:not(.lead){background:var(--deep);color:#fff}
-.map{width:100%;height:56vh;border-radius:18px;color:#12261f;z-index:1}.phone .map{height:56dvh}.panel .map{height:300px}
+.map{width:100%;height:46vh;border-radius:18px;color:#12261f;z-index:1}.phone .map{height:56dvh}.panel .map{height:300px}
 .pin{display:grid;justify-items:center}.pin .face{border-color:var(--gold)}.phone .crowd .face,.phone .selfie{width:170px;height:170px;border-width:6px}
 .shoot{position:relative;display:grid;justify-items:center;gap:12px;cursor:pointer}.shoot input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.shoot:focus-within{outline:4px solid #fff;border-radius:18px}
 .shoot b{background:#fff;color:var(--ink);border-radius:14px;padding:12px 22px}.blank{width:170px;height:170px;border-radius:50%;border:6px dashed #fff;display:grid;place-items:center;font-size:70px}
