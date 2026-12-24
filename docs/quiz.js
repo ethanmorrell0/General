@@ -10,7 +10,7 @@ const ROOMS = ['Kitchen', 'Back kitchen', 'Dining room', 'Living room', 'Pool ro
 const SONGS = ['All I Want for Christmas Is You', 'Last Christmas', 'Fairytale of New York', 'Merry Xmas Everybody', 'Driving Home for Christmas', 'I Wish It Could Be Christmas Everyday', 'Step Into Christmas', 'Stay Another Day', 'Do They Know It’s Christmas?', 'Merry Christmas Everyone', 'Wonderful Christmastime', 'Rockin’ Around the Christmas Tree', 'Jingle Bell Rock', 'Feliz Navidad'];
 const QUIZ = [
   { id: 'history', name: 'History', blurb: 'Type the year on your phone. Closest gets 300 points, second 200, third 100.', kind: 'year', qs: [
-    { q: 'In what year was Tutankhamun’s tomb discovered?', year: 1922, n: 'Howard Carter found it in Egypt’s Valley of the Kings.' },
+    { q: 'In what year did people first reach the top of Mount Everest?', year: 1953, n: 'Edmund Hillary and Tenzing Norgay.' },
     { q: 'In what year did William Shakespeare die?', year: 1616, n: 'He was 52.' },
     { q: 'In what year did the Berlin Wall fall?', year: 1989 },
     { q: 'In what year did Mount Vesuvius bury Pompeii?', year: 79, n: 'AD 79.' },
