@@ -73,6 +73,6 @@ const QUIZ = [
     { q: 'How much does Granda think a turkey costs?', price: 25 },
     { q: 'What year does Granda think Kate was born?', year: 2021, n: 'Kate is actually 8.' },
     { q: 'What does Granda want to be when he grows up?', o: ['I’m as happy as Larry', 'A farmer', 'A comedian', 'That’s a stupid question', 'No use in asking me that now', 'A barman'] },
-    { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Gave a nosy workmate an envelope of shit', 'Skipped Mass to go to the pub', 'Stole a horse', 'Put salt in the sugar bowl at school', 'Hid a dead fish in my friend’s car boot', 'Sold some empty gas canisters to a man I didn’t like'], n: 'The workmate kept going through everyone’s paperwork. He never opened another envelope.' }
+    { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Gave a nosy colleague an envelope of shit', 'Skipped Mass to go to the pub', 'Stole a horse', 'Put salt in the sugar bowl at school', 'Hid a dead fish in my friend’s car boot', 'Sold some empty gas canisters to a man I didn’t like'], n: 'The colleague kept going through everyone’s paperwork. He never opened another envelope.' }
   ] }
 ];
