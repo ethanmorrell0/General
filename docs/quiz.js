@@ -3,24 +3,6 @@
 // A round with no questions yet is skipped. "Where am I?" needs a picture, the
 // place name and its position; more places can be added on the setup screen.
 const QUIZ = [
-  { id: 'malachy', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [] },
-  { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
-  { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 100 points, second 50, third 25.', kind: 'map', qs: [
-    { q: 'Where am I?', name: 'Railway Road, Dungannon', at: [54.50147, -6.77232], img: 'places/1.jpg' },
-    { q: 'Where am I?', name: 'Thomas Street, Dungannon', at: [54.50744, -6.76891], img: 'places/2.jpg' },
-    { q: 'Where am I?', name: 'Ivybank Park, Donaghmore', at: [54.53234, -6.81033], img: 'places/3.jpg' },
-    { q: 'Where am I?', name: 'Granville Estate, Granville', at: [54.48888, -6.80147], img: 'places/4.jpg' },
-    { q: 'Where am I?', name: 'Circular Road, Dungannon', at: [54.50586, -6.76374], img: 'places/5.jpg' }
-  ] },
-  { id: 'y2026', name: '2026', blurb: 'How closely were you paying attention this year?', qs: [
-    { q: 'Who scored the winning goal in the 2026 World Cup final?', o: ['Ferran Torres', 'Lamine Yamal', 'Nico Williams', 'Mikel Oyarzabal'], n: 'He came off the bench and scored in the 106th minute. Spain 1, Argentina 0.' },
-    { q: 'Which sixth-tier club knocked the holders, Crystal Palace, out of the FA Cup in January?', o: ['Macclesfield', 'Chorley', 'Tamworth', 'Altrincham'], n: 'Macclesfield were 117 places below Palace.' },
-    { q: 'Four astronauts flew around the Moon on Artemis II in April. Three were American. Which country was the fourth from?', o: ['Canada', 'Japan', 'Italy', 'France'], n: 'Jeremy Hansen, from the Canadian Space Agency.' },
-    { q: 'How many gold medals did Norwegian skier Johannes Klæbo win at the Winter Olympics in February?', o: ['Six', 'Three', 'Four', 'Five'], n: 'He entered six events and won all six.' },
-    { q: 'Which Irish singer got to number one this month with Elton John, singing “Step Into Christmas”?', o: ['CMAT', 'Imelda May', 'Hozier', 'Dermot Kennedy'], n: 'It took the song 53 years to get to the top.' }
-  ] },
-  { id: 'kelgar', name: 'Northern Cryogenics and Kelgar', blurb: 'How well do you know the business?', qs: [] },
-  { id: 'gables', name: 'The Gables', blurb: 'Table for one round, please.', qs: [] },
   { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
     { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991'] },
     { q: 'Who was the first person to walk on the Moon?', o: ['Neil Armstrong', 'Buzz Aldrin', 'Yuri Gagarin', 'Michael Collins'], n: 'Michael Collins was there too. He stayed in orbit while the others landed.' },
@@ -28,5 +10,35 @@ const QUIZ = [
     { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War'], n: 'So it really lasted 116 years.' },
     { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy'] }
   ] },
-  { id: 'eskragh', name: 'The Eskragh Round', blurb: 'One for the locals.', qs: [] }
+  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'Get your best critic’s face on.', qs: [] },
+  { id: 'geography', name: 'Geography', blurb: 'From Lough Neagh to the far side of the world.', qs: [
+    { q: 'Lough Neagh touches five of Northern Ireland’s six counties. Which one misses out?', o: ['Fermanagh', 'Down', 'Derry', 'Armagh'] },
+    { q: 'What is the capital of Australia?', o: ['Canberra', 'Sydney', 'Melbourne', 'Perth'] },
+    { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China'], n: 'France has 12, thanks to its islands around the world. China has just one.' },
+    { q: 'What is the highest mountain in Northern Ireland?', o: ['Slieve Donard', 'Sawel', 'Slieve Gullion', 'Cuilcagh'] },
+    { q: 'Which is the only US state that borders just one other state?', o: ['Maine', 'Florida', 'Washington', 'Rhode Island'], n: 'Its only neighbour is New Hampshire. The rest is Canada and the sea.' }
+  ] },
+  { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
+  { id: 'music', name: 'Music', blurb: 'Singing along is allowed.', qs: [
+    { q: 'Which band had a hit with “Zombie” in 1994?', o: ['The Cranberries', 'The Corrs', 'U2', 'Ash'] },
+    { q: 'Who kept “Fairytale of New York” off the UK Christmas number one spot in 1987?', o: ['Pet Shop Boys', 'Cliff Richard', 'Rick Astley', 'Wham!'], n: 'With “Always on My Mind”.' },
+    { q: 'How many times has Ireland won Eurovision?', o: ['Seven', 'Four', 'Five', 'Nine'], n: 'Three of them were in a row, from 1992 to 1994.' },
+    { q: '“Last Christmas” came out in 1984. When was it first the UK Christmas number one?', o: ['2023', '1984', '2016', '2020'], n: 'Band Aid kept it off the top in 1984.' },
+    { q: 'Which Irish singer got to number one this month with Elton John, singing “Step Into Christmas”?', o: ['CMAT', 'Imelda May', 'Hozier', 'Dermot Kennedy'], n: 'It took the song 53 years to get to the top.' }
+  ] },
+  { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 100 points, second 50, third 25.', kind: 'map', qs: [
+    { q: 'Where am I?', name: 'Railway Road, Dungannon', at: [54.50147, -6.77232], img: 'places/1.jpg' },
+    { q: 'Where am I?', name: 'Thomas Street, Dungannon', at: [54.50744, -6.76891], img: 'places/2.jpg' },
+    { q: 'Where am I?', name: 'Ivybank Park, Donaghmore', at: [54.53234, -6.81033], img: 'places/3.jpg' },
+    { q: 'Where am I?', name: 'Granville Estate, Granville', at: [54.48888, -6.80147], img: 'places/4.jpg' },
+    { q: 'Where am I?', name: 'Circular Road, Dungannon', at: [54.50586, -6.76374], img: 'places/5.jpg' }
+  ] },
+  { id: 'sport', name: 'Sport', blurb: 'Up Tyrone.', qs: [
+    { q: 'Who captained Tyrone to their first All-Ireland senior football title in 2003?', o: ['Peter Canavan', 'Brian Dooher', 'Seán Cavanagh', 'Owen Mulligan'] },
+    { q: 'Coalisland’s Dennis Taylor won the 1985 World Snooker final on the last black. Who did he beat?', o: ['Steve Davis', 'Alex Higgins', 'Jimmy White', 'Stephen Hendry'], n: 'It finished 18 frames to 17, after midnight.' },
+    { q: 'Who scored the winning goal in the 2026 World Cup final?', o: ['Ferran Torres', 'Lamine Yamal', 'Nico Williams', 'Mikel Oyarzabal'], n: 'He came off the bench and scored in the 106th minute. Spain 1, Argentina 0.' },
+    { q: 'Which sixth-tier club knocked the holders, Crystal Palace, out of the FA Cup in January?', o: ['Macclesfield', 'Chorley', 'Tamworth', 'Altrincham'], n: 'Macclesfield were 117 places below Palace.' },
+    { q: 'How many gold medals did Norwegian skier Johannes Klæbo win at the Winter Olympics in February?', o: ['Six', 'Three', 'Four', 'Five'], n: 'He entered six events and won all six.' }
+  ] },
+  { id: 'malachy', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [] }
 ];
