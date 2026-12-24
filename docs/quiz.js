@@ -33,7 +33,15 @@ const QUIZ = [
     { q: 'Where is Latvia?', name: 'Latvia', at: [56.88, 24.6], kind: 'world' },
     { q: 'Which Irish county borders the most other counties?', o: ['Tipperary', 'Offaly', 'Meath', 'Galway', 'Cork', 'Tyrone'], n: 'It touches eight: Galway, Offaly, Laois, Kilkenny, Waterford, Cork, Limerick and Clare.' }
   ] },
-  { id: 'kate', icon: '💬', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
+  // Kate and Malachy: "draft" only shows in practice. Move it into "qs", with the real answers, to put a round in the quiz.
+  { id: 'kate', icon: '💬', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [], draft: [
+    { q: 'What’s the best Christmas present Kate ever got?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'What would Kate do with £1 million?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'How much does Kate think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
+    { q: 'What year does Kate think Granda was born?', year: 1950, n: 'A stand-in answer for now.' },
+    { q: 'What’s the naughtiest thing Kate has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'Who would Kate least like to be stuck in a lift with?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+  ] },
   { id: 'music', icon: '🎵', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
     { q: 'What’s the song?', song: 'All I Want for Christmas Is You', n: 'Mariah Carey, 1994.' },
     { q: 'What’s the song?', song: 'Last Christmas', n: 'Wham!, 1984.' },
@@ -59,5 +67,12 @@ const QUIZ = [
     { q: 'What’s the film?', film: 'Die Hard', clue: '🏢💥🎄', o: ['Die Hard', 'Scrooged', 'Christmas Vacation', 'Jingle All the Way', 'Violent Night', 'Red One'], n: 'It came out in 1988.' },
     { q: 'What’s the film?', film: 'The Grinch', clue: '💚🎁⛰️', o: ['The Grinch', 'The Polar Express', 'The Santa Clause', 'The Nightmare Before Christmas', 'The Muppet Christmas Carol', 'Arthur Christmas'], n: 'It came out in 2000.' }
   ] },
-  { id: 'malachy', icon: '👴', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [] }
+  { id: 'malachy', icon: '👴', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [], draft: [
+    { q: 'What’s the best Christmas present Granda ever got?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'What would Granda do with £1 million?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'How much does Granda think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
+    { q: 'What year does Granda think Kate was born?', year: 2015, n: 'A stand-in answer for now.' },
+    { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
+    { q: 'Who would Granda least like to be stuck in a lift with?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+  ] }
 ];

@@ -156,7 +156,9 @@ function host(demo = false) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
       if (q.kind === 'world') return { q: q.q, kind: 'world', name: q.name, at: q.at };
-      if (r.kind === 'year') return { q: q.q, a: q.year, n: q.n }; const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song, film: q.film, clue: q.clue };
+      if (q.year != null) return { q: q.q, kind: 'year', a: q.year, n: q.n };
+      if (q.price != null) return { q: q.q, kind: 'price', a: q.price, n: q.n };
+      const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song, film: q.film, clue: q.clue };
     }) })) };
   }
   function songPanel() {
@@ -256,7 +258,7 @@ function host(demo = false) {
 
   function points(r, q) {
     const R = S.rounds[r], Q = R.qs[q], A = Object.entries(S.ans[r + '.' + q] || {}), out = {};
-    if (kindOf(R, Q) !== 'choice') { const d = A.map(([id, v]) => [id, Q.at ? km(v, Q.at) : Math.abs(v - Q.a)]); for (const [id, x] of d) out[id] = [300, 200, 100][d.filter(y => y[1] < x).length] || 0; }
+    if (kindOf(R, Q) !== 'choice') { const d = A.map(([id, v]) => [id, Q.at ? km(v, Q.at) : Math.round(Math.abs(v - Q.a) * 100)]); for (const [id, x] of d) out[id] = [300, 200, 100][d.filter(y => y[1] < x).length] || 0; }
     else for (const [id, v] of A) out[id] = v === Q.a ? 100 : 0;
     for (const id in out) if (S.jokers[id] === r) out[id] *= 2;
     return out;
@@ -287,7 +289,7 @@ function host(demo = false) {
     const s = cur();
     if (m.t === 'joker' && s.t === 'intro' && m.r === s.r && S.players[m.id] && !Object.hasOwn(S.jokers, m.id)) { S.jokers[m.id] = s.r; persist(); cast(); jokers(); return; }
     if (m.t !== 'ans' || s.t !== 'ask' || m.q !== qid(s) || !S.players[m.id]) return;
-    const R = S.rounds[s.r], ok = R.qs[s.q].at ? Array.isArray(m.a) && m.a.length === 2 && m.a.every(Number.isFinite) && Math.abs(m.a[0]) <= 90 && Math.abs(m.a[1]) <= 180 : R.kind === 'year' ? Number.isInteger(m.a) && m.a >= 1 && m.a <= 2100 : Number.isInteger(m.a) && m.a >= 0 && m.a < R.qs[s.q].o.length;
+    const R = S.rounds[s.r], ok = R.qs[s.q].at ? Array.isArray(m.a) && m.a.length === 2 && m.a.every(Number.isFinite) && Math.abs(m.a[0]) <= 90 && Math.abs(m.a[1]) <= 180 : kindOf(R, R.qs[s.q]) === 'year' ? Number.isInteger(m.a) && m.a >= 1 && m.a <= 2100 : kindOf(R, R.qs[s.q]) === 'price' ? Number.isFinite(m.a) && m.a >= 0 && m.a <= 99999 : Number.isInteger(m.a) && m.a >= 0 && m.a < R.qs[s.q].o.length;
     if (!ok) return;
     const A = S.ans[qid(s)] ||= {};
     if (!Object.hasOwn(A, m.id)) { A[m.id] = m.a; persist(); crowd(); }
@@ -318,7 +320,7 @@ function host(demo = false) {
   function botsAnswer() {
     const s = cur(); if (s.t !== 'ask') return; const R = S.rounds[s.r], A = S.ans[qid(s)] ||= {};
     const p = people().find(([id, p]) => p.bot && !Object.hasOwn(A, id)); if (!p || !demo && Math.random() < .5) return;
-    A[p[0]] = R.qs[s.q].kind === 'world' ? R.qs[s.q].at.map((v, i) => Math.max(i ? -165 : -55, Math.min(i ? 170 : 70, v + (Math.random() - .5) * 50))) : R.kind === 'map' ? [54.46 + Math.random() * .1, -6.85 + Math.random() * .1] : R.kind === 'year' ? Math.max(1, Math.min(2026, R.qs[s.q].a + Math.round((Math.random() - .5) * 160))) : Math.floor(Math.random() * R.qs[s.q].o.length); persist(); crowd(); cast();
+    A[p[0]] = R.qs[s.q].kind === 'world' ? R.qs[s.q].at.map((v, i) => Math.max(i ? -165 : -55, Math.min(i ? 170 : 70, v + (Math.random() - .5) * 50))) : R.kind === 'map' ? [54.46 + Math.random() * .1, -6.85 + Math.random() * .1] : R.qs[s.q].kind === 'price' ? Math.max(1, Math.round(R.qs[s.q].a * (.3 + Math.random() * 1.6))) : kindOf(R, R.qs[s.q]) === 'year' ? Math.max(1, Math.min(2026, R.qs[s.q].a + Math.round((Math.random() - .5) * 160))) : Math.floor(Math.random() * R.qs[s.q].o.length); persist(); crowd(); cast();
   }
 
   function draw() {
@@ -336,14 +338,14 @@ function host(demo = false) {
       next = 'Start round 1';
       h = `<h1 class="howto">How it works</h1><div class="how">
         <div><b>📱</b><h3>Answer on your phone</h3><p>Questions come up on the TV. Choose your answer on your phone and press Submit. You can’t change it after that.</p></div>
-        <div><b>🏆</b><h3>Score points</h3><p>A right answer gets 100. For years and maps, the closest gets 300, then 200, then 100. We’ll go through the answers after each round.</p></div>
+        <div><b>🏆</b><h3>Score points</h3><p>A right answer gets 100. For years, prices and maps, the closest gets 300, then 200, then 100. We’ll go through the answers after each round.</p></div>
         <div><b>🃏</b><h3>Play your joker</h3><p>You have one joker. Play it on your phone just before a round starts, and it doubles your points for that whole round.</p></div></div>
         <h2>The ${S.rounds.length} rounds</h2><div class="lineup">${S.rounds.map((x, i) => `<div><b>${quiz.find(y => y.id === x.id)?.icon || '🎄'}</b><span>${i + 1}. ${esc(x.name.replace(/^The | Round$/g, ''))}</span></div>`).join('')}</div>`;
     } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
       const opts = `<div class="opts">${(Q.o || []).map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`, who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
-      h = top + (kind === 'world' ? `<div class="mid"><p class="big">🌍</p><h3>Drop your pin on the map on your phone</h3></div>${who}` : kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : kind === 'year' ? `<div class="mid"><p class="big">🗓️</p><h3>Type the year on your phone</h3></div>${who}` : art ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `${song}<div class="mid" style="width:100%">${opts}</div>${who}`);
+      h = top + (kind === 'world' ? `<div class="mid"><p class="big">🌍</p><h3>Drop your pin on the map on your phone</h3></div>${who}` : kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : kind === 'year' || kind === 'price' ? `<div class="mid"><p class="big">${kind === 'price' ? '💷' : '🗓️'}</p><h3>Type ${kind === 'price' ? 'the price' : 'the year'} on your phone</h3></div>${who}` : art ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `${song}<div class="mid" style="width:100%">${opts}</div>${who}`);
     } else if (s.t === 'over') { next = 'See the guesses'; h = `<div class="mid"><h1>That’s the round over</h1><p class="note">Let’s see what everyone said.</p></div>`; }
     else if (s.t === 'guesses' || s.t === 'answer') {
       const rev = s.t === 'answer', A = S.ans[qid(s)] || {}, pts = points(s.r, s.q); next = rev ? s.q + 1 < R.qs.length ? 'Next question' : 'See the leaderboard' : 'Show the answer';
@@ -351,9 +353,9 @@ function host(demo = false) {
       if (Q.at) {
         const near = Object.entries(A).filter(([id]) => S.players[id]).map(([id, v]) => ({ id, d: km(v, Q.at) })).sort((a, b) => a.d - b.d);
         h = top + `<div class="${rev ? 'beside' : ''}"><div class="map tall" id="gm"></div>${rev ? `<div><h3>${esc(Q.name)}</h3><div class="who list">${near.map(x => `<span>${face(S.players[x.id])}<b>${esc(S.players[x.id].name)}</b>${far(x.d)}${pts[x.id] ? ` <mark>+${pts[x.id]}</mark>` : ''}</span>`).join('')}</div></div>` : ''}</div>`;
-      } else if (kind === 'year') {
-        const off = v => Math.abs(v - Q.a), rows = Object.entries(A).filter(([id]) => S.players[id]).sort((a, b) => rev ? off(a[1]) - off(b[1]) : a[1] - b[1]);
-        h = top + `<div class="mid" style="width:100%">${rev ? `<div><p class="big year">${Q.a}</p>${Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}</div>` : ''}<div class="years">${rows.map(([id, v]) => `<div>${face(S.players[id])}<span>${esc(S.players[id].name)}</span><b>${v}</b>${rev ? `<small>${off(v) ? `${off(v).toLocaleString()} out` : 'Spot on'}</small>${pts[id] ? `<mark>+${pts[id]}</mark>` : ''}` : ''}</div>`).join('')}</div></div>`;
+      } else if (kind === 'year' || kind === 'price') {
+        const show = v => kind === 'price' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : v, off = v => Math.round(Math.abs(v - Q.a) * 100) / 100, rows = Object.entries(A).filter(([id]) => S.players[id]).sort((a, b) => rev ? off(a[1]) - off(b[1]) : a[1] - b[1]);
+        h = top + `<div class="mid" style="width:100%">${rev ? `<div><p class="big year">${show(Q.a)}</p>${Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}</div>` : ''}<div class="years">${rows.map(([id, v]) => `<div>${face(S.players[id])}<span>${esc(S.players[id].name)}</span><b>${show(v)}</b>${rev ? `<small>${off(v) ? `${kind === 'price' ? show(off(v)) : off(v).toLocaleString()} out` : 'Spot on'}</small>${pts[id] ? `<mark>+${pts[id]}</mark>` : ''}` : ''}</div>`).join('')}</div></div>`;
       } else h = top + song + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n && !song && !Q.film ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
       if (none.length) { const t = `No answer from ${none.join(', ')}.`; h = kind !== 'choice' ? h.replace('</p>', () => `. ${t}</p>`) : h + `<p>${t}</p>`; }
     } else {
@@ -441,10 +443,10 @@ function phone(room, key, link = connect) {
       $('jk').onclick = () => { joker = M.r; post({ t: 'joker', r: joker }); draw(); };
     } else if (view === 'watch') $app.innerHTML = wait('Look at the TV', 'Waiting for the next question');
     else {
-      $app.innerHTML = `<p>${esc(M.rname)}, question ${M.n} of ${M.of}</p>${M.kind === 'map' || M.kind === 'world' ? '<h2>Zoom in and tap to drop your pin</h2><div class="map" id="pm"></div>' : M.kind === 'year' ? '<label class="yr">What year?<input id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Type a year"></label>' : `<div class="opts">${M.o.map((o, i) => `<button class="opt" aria-pressed="false" data-o="${i}">${optHTML(o, i)}</button>`).join('')}</div>`}<button id="send" disabled>Submit</button>`;
+      $app.innerHTML = `<p>${esc(M.rname)}, question ${M.n} of ${M.of}</p>${M.kind === 'map' || M.kind === 'world' ? '<h2>Zoom in and tap to drop your pin</h2><div class="map" id="pm"></div>' : M.kind === 'year' ? '<label class="yr">What year?<input id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Type a year"></label>' : M.kind === 'price' ? '<label class="yr">How much, in pounds?<input id="yr" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="£"></label>' : `<div class="opts">${M.o.map((o, i) => `<button class="opt" aria-pressed="false" data-o="${i}">${optHTML(o, i)}</button>`).join('')}</div>`}<button id="send" disabled>Submit</button>`;
       const choose = v => { pick = v; $('send').disabled = false; };
       $app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { choose(+b.dataset.o); $app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); });
-      if ($('yr')) { const y = $('yr'); y.oninput = () => { y.value = y.value.replace(/\D/g, ''); const v = +y.value; pick = v >= 1 && v <= 2100 ? v : null; $('send').disabled = pick == null; }; y.onkeydown = e => { if (e.key === 'Enter') $('send').click(); }; }
+      if ($('yr')) { const y = $('yr'); y.oninput = () => { const pounds = M.kind === 'price'; y.value = pounds ? y.value.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/^(\d*\.?\d{0,2}).*/, '$1') : y.value.replace(/\D/g, ''); const v = +y.value; pick = y.value && (pounds ? v >= 0 && v <= 99999 : v >= 1 && v <= 2100) ? v : null; $('send').disabled = pick == null; }; y.onkeydown = e => { if (e.key === 'Enter') $('send').click(); }; }
       if ($('pm')) { let mk; map = makeMap($('pm'), true, M.kind === 'world'); map.on('click', e => { const p = e.latlng.wrap(); mk?.remove(); mk = dot(map, e.latlng, '#cf2233'); choose([p.lat, p.lng]); }); }
       $('send').onclick = () => { if (pick == null) return; sent = { q: M.id, a: pick }; post({ t: 'ans', ...sent }); draw(); };
     }
@@ -457,8 +459,8 @@ function phone(room, key, link = connect) {
 // ================= PRACTICE =================
 // The real TV page runs in a frame above the real phone page, and the two talk
 // to each other inside this browser. You press Next, and pretend players join in.
-// Rounds still waiting for questions get one stand-in, so every round can be seen.
-const DEMO = QUIZ.map(r => r.qs.length ? r : { ...r, qs: [{ q: 'This round’s questions will go here', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }] });
+// Rounds still waiting for answers use their draft questions, so every round can be seen.
+const DEMO = QUIZ.map(r => r.qs.length ? r : { ...r, qs: r.draft });
 const listen = (from, fn) => addEventListener('message', e => { if (e.source === from() && e.origin === location.origin) fn(e.data); });
 async function toPhone(room, key, hear, say, got) { listen(() => parent, got); return m => parent.postMessage(m, location.origin); }
 async function pretendTV(room, key, hear, say, got) {
