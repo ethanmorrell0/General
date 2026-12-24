@@ -81,10 +81,12 @@ mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;
 @media(max-width:899px){.practice .phone .opts{grid-template-columns:1fr 1fr!important}.practice .phone .opt{min-height:60px;padding:8px 10px;gap:8px;font-size:16px}}
 .tvbox select{flex:1 1 0;min-height:44px;padding:6px 8px;border:0;border-radius:12px;background:#fff;color:var(--ink);font-size:16px}
 .playbar{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;align-items:center}.playbar button{font-size:26px;padding:12px 34px;min-height:64px}
-.song{display:grid;gap:4px;padding:12px 0;border-top:2px solid var(--pine)}.song .row{grid-column:1/-1;gap:8px}.song .state{font-size:15px}.song button,.file{min-height:44px;padding:8px 16px;font-size:16px}
+.song,.still{display:grid;gap:4px;padding:12px 0;border-top:2px solid var(--pine)}.song .row,.still .row{grid-column:1/-1;gap:8px}.song .state,.still .state{font-size:15px}.song button,.still button,.file{min-height:44px;padding:8px 16px;font-size:16px}
 .song .hear,.file{background:var(--pine);color:#fff}.file{position:relative;border-radius:14px;font-weight:800;display:flex;align-items:center;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:4px solid #fff}
 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}.years div{display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:14px;padding:8px 12px;text-align:left;font-size:19px;line-height:1.1}.years span{flex:1;overflow-wrap:anywhere}.years b{font:400 27px "Lilita One",sans-serif}.years small{font-size:14px;white-space:nowrap}
 .year{color:var(--gold);font-family:"Lilita One",sans-serif;font-size:clamp(56px,8vw,104px);line-height:1}
 .yr{font-size:24px;font-weight:800}.yr input{font:400 54px "Lilita One",sans-serif;text-align:center;margin-top:10px;min-height:92px}.yr input::placeholder{font-size:28px;color:#5d6b65}
 @media(max-width:760px){.years{grid-template-columns:1fr}}
 .map.world{background:#9cc9dc}
+a.file{text-decoration:none}a.file:focus-visible{outline:4px solid #fff}.still img{max-width:180px;max-height:130px;border-radius:10px}#film{display:grid;place-items:center;min-height:300px;text-align:center}
+#film .pic:not(:last-child){max-height:calc(100vh - 280px)}

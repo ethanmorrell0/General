@@ -50,13 +50,14 @@ const QUIZ = [
     { q: 'Where am I?', name: 'Circular Road, Dungannon', at: [54.50586, -6.76374], img: 'places/5.jpg' },
     { q: 'Where am I?', name: 'Ballysaggart Lough, Eglish Road', at: [54.49525, -6.78009], img: 'places/6.jpg' }
   ] },
-  { id: 'sport', name: 'Sport', blurb: 'Up Tyrone.', qs: [
-    { q: 'Who captained Tyrone to their first All-Ireland senior football title in 2003?', o: ['Peter Canavan', 'Brian Dooher', 'Seán Cavanagh', 'Owen Mulligan', 'Stephen O’Neill', 'Conor Gormley'] },
-    { q: 'Coalisland’s Dennis Taylor won the 1985 World Snooker final on the last black. Who did he beat?', o: ['Steve Davis', 'Alex Higgins', 'Jimmy White', 'Stephen Hendry', 'Ray Reardon', 'Cliff Thorburn'], n: 'It finished 18 frames to 17, after midnight.' },
-    { q: 'Who scored the winning goal in the 2026 World Cup final?', o: ['Ferran Torres', 'Lamine Yamal', 'Nico Williams', 'Mikel Oyarzabal', 'Dani Olmo', 'Pedri'], n: 'He came off the bench and scored in the 106th minute. Spain 1, Argentina 0.' },
-    { q: 'Which sixth-tier club knocked the holders, Crystal Palace, out of the FA Cup in January?', o: ['Macclesfield', 'Chorley', 'Tamworth', 'Altrincham', 'Kidderminster Harriers', 'Boston United'], n: 'Macclesfield were 117 places below Palace.' },
-    { q: 'How many gold medals did Norwegian skier Johannes Klæbo win at the Winter Olympics in February?', o: ['Six', 'Three', 'Four', 'Five', 'Two', 'Seven'], n: 'He entered six events and won all six.' },
-    { q: 'Who did Tyrone beat in the 2021 All-Ireland senior football final?', o: ['Mayo', 'Kerry', 'Dublin', 'Donegal', 'Galway', 'Armagh'] }
+  // The stills are added on the setup page and stay on that laptop. "clue" shows if there isn't one.
+  { id: 'film', name: 'Film', blurb: 'Name the Christmas film from one picture. They get harder as you go.', qs: [
+    { q: 'What’s the film?', film: 'Home Alone', clue: '🏠👦🪤', o: ['Home Alone', 'Elf', 'The Grinch', 'The Polar Express', 'The Muppet Christmas Carol', 'Nativity!'], n: 'It came out in 1990.' },
+    { q: 'What’s the film?', film: 'Elf', clue: '🧝🍝🗽', o: ['Elf', 'Fred Claus', 'The Santa Clause', 'Arthur Christmas', 'The Grinch', 'Bad Santa'], n: 'It came out in 2003.' },
+    { q: 'What’s the film?', film: 'Love Actually', clue: '❤️✈️🪧', o: ['Love Actually', 'The Holiday', 'Bridget Jones’s Diary', 'Last Christmas', 'Four Christmases', 'The Family Stone'], n: 'It came out in 2003.' },
+    { q: 'What’s the film?', film: 'Jingle All the Way', clue: '👨‍👦🏃🤖', o: ['Jingle All the Way', 'Home Alone 2', 'The Santa Clause', 'Christmas with the Kranks', 'Deck the Halls', 'Fred Claus'], n: 'It came out in 1996.' },
+    { q: 'What’s the film?', film: 'Scrooged', clue: '📺👻🚕', o: ['Scrooged', 'Die Hard', 'Gremlins', 'Trading Places', 'Christmas Vacation', 'The Muppet Christmas Carol'], n: 'It came out in 1988.' },
+    { q: 'What’s the film?', film: 'The Shop Around the Corner', clue: '🏪💌👜', o: ['The Shop Around the Corner', 'It’s a Wonderful Life', 'Miracle on 34th Street', 'Holiday Inn', 'The Bishop’s Wife', 'Christmas in Connecticut'], n: 'It came out in 1940.' }
   ] },
   { id: 'malachy', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [] }
 ];

@@ -98,6 +98,9 @@ function clips(mode, fn) {
 // Clips are held in memory once loaded, so a click can play one straight away.
 const held = {};
 const getClip = async song => held[song] ||= await clips('readonly', s => s.get(song)).catch(() => null);
+// Film stills are kept in the same place, as "film:" and the title.
+const getStill = film => getClip('film:' + film);
+async function saveStill(film, blob) { const pic = await shrink(blob, 1280); await clips('readwrite', s => s.put(pic, 'film:' + film)); held['film:' + film] = pic; }
 const tune = new Audio();
 const hush = () => tune.pause();
 // An ordinary WAV file, cut to exactly the length wanted, with a quick fade at the end.
@@ -141,7 +144,7 @@ function host(demo = false) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
       if (q.kind === 'world') return { q: q.q, kind: 'world', name: q.name, at: q.at };
-      if (r.kind === 'year') return { q: q.q, a: q.year, n: q.n }; const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song };
+      if (r.kind === 'year') return { q: q.q, a: q.year, n: q.n }; const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song, film: q.film, clue: q.clue };
     }) })) };
   }
   function songPanel() {
@@ -167,13 +170,30 @@ function host(demo = false) {
       };
     });
   }
+  function filmPanel() {
+    const films = quiz.flatMap(r => r.qs).filter(q => q.film), box = $('films'); if (!box) return;
+    box.innerHTML = films.map((q, i) => `<div class="still"><b>${i + 1}. ${esc(q.film)}</b><span class="state"></span><img alt="" hidden><div class="row"><a class="file" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent(`"${q.film.replace('’', "'")}" ${q.n.match(/\d{4}/)} film still`)}">Find pictures</a><button class="paste">Paste</button><label class="file">Use a file<input type="file" accept="image/*"></label><button class="alt bin" hidden>Remove</button></div></div>`).join('');
+    box.querySelectorAll('.still').forEach((el, i) => {
+      const t = films[i].film, get = x => el.querySelector(x), say = m => { get('.state').textContent = m; };
+      const look = async () => { const p = await getStill(t); say(p ? '✓ Ready' : `No picture yet, so it’ll show ${films[i].clue}`); get('img').hidden = get('.bin').hidden = !p; if (p) get('img').src = p; };
+      const keep = async b => { say('Saving…'); try { await saveStill(t, b); await look(); } catch { await look(); say('That picture couldn’t be read. Try a screenshot of it.'); } };
+      look();
+      get('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) keep(f); };
+      get('.paste').onclick = async () => {
+        let b; try { for (const c of await navigator.clipboard.read()) { const k = c.types.find(x => x.startsWith('image/')); if (k) b = await c.getType(k); } } catch { return say('This browser didn’t allow pasting. Save the picture and press Use a file.'); }
+        b ? keep(b) : say('No picture copied yet. Right-click one and choose Copy image.');
+      };
+      get('.bin').onclick = async () => { await clips('readwrite', s => s.delete('film:' + t)); delete held['film:' + t]; look(); };
+    });
+  }
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section>
-    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div></section></div>`;
-    songPanel();
+    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div></section>
+    <section class="panel"><h3>Film</h3><p>Press Find pictures, right-click one you like and choose Copy image. Then come back here and press Paste. Pictures stay in this browser.</p><div id="films"></div></section></div>`;
+    songPanel(); filmPanel();
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
     m.on('click', e => { const p = e.latlng.wrap(); at = [p.lat, p.lng]; mark?.remove(); mark = dot(m, at, '#cf2233'); });
@@ -280,7 +300,7 @@ function host(demo = false) {
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
     const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
     const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${s.t === 'answer' ? CLIP : 1}">▶ ${s.t === 'answer' ? 'Play more of it' : 'Play the first second'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
-    const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : '';
+    const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : Q?.film ? `<div id="film"></div>` : '';
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
@@ -289,7 +309,7 @@ function host(demo = false) {
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
       const opts = `<div class="opts">${(Q.o || []).map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`, who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
-      h = top + (kind === 'world' ? `<div class="mid"><p class="big">🌍</p><h3>Drop your pin on the map on your phone</h3></div>${who}` : kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : kind === 'year' ? `<div class="mid"><p class="big">🗓️</p><h3>Type the year on your phone</h3></div>${who}` : Q.img ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `${song}<div class="mid" style="width:100%">${opts}</div>${who}`);
+      h = top + (kind === 'world' ? `<div class="mid"><p class="big">🌍</p><h3>Drop your pin on the map on your phone</h3></div>${who}` : kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : kind === 'year' ? `<div class="mid"><p class="big">🗓️</p><h3>Type the year on your phone</h3></div>${who}` : art ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `${song}<div class="mid" style="width:100%">${opts}</div>${who}`);
     } else if (s.t === 'over') { next = 'See the guesses'; h = `<div class="mid"><h1>That’s the round over</h1><p class="note">Let’s see what everyone said.</p></div>`; }
     else if (s.t === 'guesses' || s.t === 'answer') {
       const rev = s.t === 'answer', A = S.ans[qid(s)] || {}, pts = points(s.r, s.q); next = rev ? s.q + 1 < R.qs.length ? 'Next question' : 'See the leaderboard' : 'Show the answer';
@@ -300,7 +320,7 @@ function host(demo = false) {
       } else if (kind === 'year') {
         const off = v => Math.abs(v - Q.a), rows = Object.entries(A).filter(([id]) => S.players[id]).sort((a, b) => rev ? off(a[1]) - off(b[1]) : a[1] - b[1]);
         h = top + `<div class="mid" style="width:100%">${rev ? `<div><p class="big year">${Q.a}</p>${Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}</div>` : ''}<div class="years">${rows.map(([id, v]) => `<div>${face(S.players[id])}<span>${esc(S.players[id].name)}</span><b>${v}</b>${rev ? `<small>${off(v) ? `${off(v).toLocaleString()} out` : 'Spot on'}</small>${pts[id] ? `<mark>+${pts[id]}</mark>` : ''}` : ''}</div>`).join('')}</div></div>`;
-      } else h = top + song + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n && !song ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
+      } else h = top + song + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n && !song && !Q.film ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
       if (none.length) { const t = `No answer from ${none.join(', ')}.`; h = kind !== 'choice' ? h.replace('</p>', () => `. ${t}</p>`) : h + `<p>${t}</p>`; }
     } else {
       const t = table(s.r), fin = s.t === 'end', w = t.filter(x => x.v === t[0].v); next = fin ? '' : 'Next round';
@@ -314,6 +334,7 @@ function host(demo = false) {
     if ($('bots')) $('bots').onclick = bots;
     $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch(() => {}); };
     if ($('play')) { const b = $('play'); b.onclick = () => playSong(Q.song, +b.dataset.secs).catch(e => { b.textContent = `It wouldn’t play (${e.name}). Press again.`; }); getClip(Q.song).then(c => { if (!c) { b.disabled = true; b.textContent = 'No clip on this device. Play the song from your phone.'; } }); }
+    if ($('film')) getStill(Q.film).then(p => { if ($('film') && cur() === s) $('film').innerHTML = p ? `<img class="pic" src="${esc(p)}" alt="A still from the film">` : `<p class="big">${Q.clue}</p>`; if ($('film') && cur() === s && s.t === 'answer') $('film').insertAdjacentHTML('beforeend', `<p class="note">${esc(Q.n)}</p>`); });
     if ($('gm')) {
       map = makeMap($('gm'), false, kind === 'world'); const A = S.ans[qid(s)] || {}, at = [];
       for (const [id, v] of Object.entries(A)) if (S.players[id]) { at.push(v); L.marker(v, { icon: L.divIcon({ className: 'pin', html: face(S.players[id]), iconSize: [44, 44] }), title: S.players[id].name }).addTo(map); }
