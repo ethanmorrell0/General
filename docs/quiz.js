@@ -25,13 +25,13 @@ const QUIZ = [
     { q: 'Which room is this picture in?', room: 'Gareth’s room', img: 'art/5.jpg' },
     { q: 'Which room is this picture in?', room: 'Miley suite', img: 'art/6.jpg' }
   ] },
-  { id: 'geography', name: 'Geography', blurb: 'From Lough Neagh to the far side of the world.', qs: [
-    { q: 'Lough Neagh touches five of Northern Ireland’s six counties. Which one misses out?', o: ['Fermanagh', 'Down', 'Derry', 'Armagh', 'Tyrone', 'Antrim'] },
-    { q: 'What is the capital of Australia?', o: ['Canberra', 'Sydney', 'Melbourne', 'Perth', 'Brisbane', 'Adelaide'] },
-    { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China', 'United Kingdom', 'Canada'], n: 'France has 12, thanks to its islands around the world. China has just one.' },
-    { q: 'What is the highest mountain in Northern Ireland?', o: ['Slieve Donard', 'Sawel', 'Slieve Gullion', 'Cuilcagh', 'Slieve Croob', 'Slemish'] },
-    { q: 'Which is the only US state that borders just one other state?', o: ['Maine', 'Florida', 'Washington', 'Rhode Island', 'South Carolina', 'Delaware'], n: 'Its only neighbour is New Hampshire. The rest is Canada and the sea.' },
-    { q: 'What is the smallest county in Ireland?', o: ['Louth', 'Carlow', 'Longford', 'Dublin', 'Armagh', 'Leitrim'] }
+  { id: 'geography', name: 'Geography', blurb: 'A quick trip around the world.', qs: [
+    { q: 'Which country does Mount Kilimanjaro stand in?', o: ['Tanzania', 'Kenya', 'Uganda', 'Ethiopia', 'Rwanda', 'South Africa'] },
+    { q: 'What is the capital of Canada?', o: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal', 'Quebec City', 'Calgary'] },
+    { q: 'What is the largest desert in the world?', o: ['Antarctica', 'Sahara', 'Arabian Desert', 'Gobi', 'Kalahari', 'Atacama'], n: 'A desert is anywhere with very little rain or snow. The Sahara is the largest hot one.' },
+    { q: 'Which country has the most people?', o: ['India', 'China', 'United States', 'Indonesia', 'Brazil', 'Nigeria'], n: 'India overtook China in 2023.' },
+    { q: 'Which city is in both Europe and Asia?', o: ['Istanbul', 'Athens', 'Moscow', 'Cairo', 'Dubai', 'Jerusalem'], n: 'The Bosphorus strait runs through the middle of it.' },
+    { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China', 'United Kingdom', 'Canada'], n: 'France has 12, thanks to its islands around the world. China has just one.' }
   ] },
   { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
   { id: 'music', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
