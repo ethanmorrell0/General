@@ -5,6 +5,9 @@
 // The art round: give each painting its "room" instead of options, and five wrong
 // rooms are picked at random from this list each time a quiz is opened.
 const ROOMS = ['Kitchen', 'Back kitchen', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back door room', 'Bathroom', 'Granda’s bathroom'];
+// The music round works the same way: "song" is the answer, and the wrong ones come
+// from this list. The clips are recorded on the setup screen and stay on that laptop.
+const SONGS = ['All I Want for Christmas Is You', 'Last Christmas', 'Fairytale of New York', 'Merry Xmas Everybody', 'Driving Home for Christmas', 'I Wish It Could Be Christmas Everyday', 'Step Into Christmas', 'Stay Another Day', 'Do They Know It’s Christmas?', 'Merry Christmas Everyone', 'Wonderful Christmastime', 'Rockin’ Around the Christmas Tree', 'Jingle Bell Rock', 'Feliz Navidad'];
 const QUIZ = [
   { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
     { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991', '1983', '1993'] },
@@ -31,13 +34,13 @@ const QUIZ = [
     { q: 'What is the smallest county in Ireland?', o: ['Louth', 'Carlow', 'Longford', 'Dublin', 'Armagh', 'Leitrim'] }
   ] },
   { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
-  { id: 'music', name: 'Music', blurb: 'Singing along is allowed.', qs: [
-    { q: 'Which band had a hit with “Zombie” in 1994?', o: ['The Cranberries', 'The Corrs', 'U2', 'Ash', 'Snow Patrol', 'Boyzone'] },
-    { q: 'Who kept “Fairytale of New York” off the UK Christmas number one spot in 1987?', o: ['Pet Shop Boys', 'Cliff Richard', 'Rick Astley', 'Wham!', 'Kylie Minogue', 'Madonna'], n: 'With “Always on My Mind”.' },
-    { q: 'How many times has Ireland won Eurovision?', o: ['Seven', 'Four', 'Five', 'Nine', 'Six', 'Eight'], n: 'Three of them were in a row, from 1992 to 1994.' },
-    { q: '“Last Christmas” came out in 1984. When was it first the UK Christmas number one?', o: ['2023', '1984', '2016', '2020', '2009', '2021'], n: 'Band Aid kept it off the top in 1984.' },
-    { q: 'Which Irish singer got to number one this month with Elton John, singing “Step Into Christmas”?', o: ['CMAT', 'Imelda May', 'Hozier', 'Dermot Kennedy', 'Róisín Murphy', 'Lyra'], n: 'It took the song 53 years to get to the top.' },
-    { q: 'What did Phil Lynott play in Thin Lizzy, as well as singing?', o: ['Bass', 'Drums', 'Lead guitar', 'Keyboards', 'Saxophone', 'Fiddle'] }
+  { id: 'music', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
+    { q: 'What’s the song?', song: 'All I Want for Christmas Is You', n: 'Mariah Carey, 1994.' },
+    { q: 'What’s the song?', song: 'Last Christmas', n: 'Wham!, 1984.' },
+    { q: 'What’s the song?', song: 'Fairytale of New York', n: 'The Pogues and Kirsty MacColl, 1987.' },
+    { q: 'What’s the song?', song: 'Merry Xmas Everybody', n: 'Slade, 1973.' },
+    { q: 'What’s the song?', song: 'Driving Home for Christmas', n: 'Chris Rea, 1986.' },
+    { q: 'What’s the song?', song: 'I Wish It Could Be Christmas Everyday', n: 'Wizzard, 1973.' }
   ] },
   { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 100 points, second 50, third 25.', kind: 'map', qs: [
     { q: 'Where am I?', name: 'Railway Road, Dungannon', at: [54.50147, -6.77232], img: 'places/1.jpg' },

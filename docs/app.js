@@ -67,6 +67,37 @@ const dot = (map, at, color) => L.circleMarker(at, { radius: 11, color: '#fff', 
 function km([a, b], [c, d]) { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); }
 const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d).toLocaleString() + ' km';
 
+// ================= SONG CLIPS =================
+// Kept in this browser only: { rate, pcm } for each song, starting where the music does.
+const CLIP = 10;
+function clips(mode, fn) {
+  return new Promise((yes, no) => {
+    const open = indexedDB.open('xmasquiz', 1); open.onerror = () => no(open.error); open.onupgradeneeded = () => open.result.createObjectStore('clips');
+    open.onsuccess = () => { const db = open.result, t = db.transaction('clips', mode), q = fn(t.objectStore('clips')); t.oncomplete = () => { db.close(); yes(q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
+  });
+}
+const getClip = song => clips('readonly', s => s.get(song)).catch(() => null);
+let ctx = null, playing = null;
+const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
+function hush() { try { playing?.stop(); } catch {} playing = null; }
+async function playSong(song, secs) {
+  const a = audio(), c = await getClip(song); if (!c) return false;
+  hush(); const b = a.createBuffer(1, c.pcm.length, c.rate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = c.pcm[i] / 32767;
+  const n = a.createBufferSource(), g = a.createGain(), len = Math.min(secs, b.duration), at = a.currentTime + .03;
+  n.buffer = b; n.connect(g).connect(a.destination); g.gain.setValueAtTime(1, at + len - .03); g.gain.linearRampToValueAtTime(0, at + len); n.start(at, 0, len); playing = n; return true;
+}
+async function saveClip(song, blob, mic) {
+  const b = await audio().decodeAudioData(await blob.arrayBuffer()), hop = Math.round(b.sampleRate / 100), x = new Float32Array(Math.min(b.length, b.sampleRate * 40));
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
+  const loud = []; for (let i = 0; i + hop * 5 < x.length; i += hop) { let t = 0; for (let k = 0; k < hop * 5; k++) t += x[i + k] ** 2; loud.push(Math.sqrt(t / hop / 5)); }
+  const top = loud.reduce((m, v) => Math.max(m, v), 0); if (top < .002) throw Error('silent');
+  // On a recording, the first moment is the sound of the room, so start above that.
+  const line = mic ? Math.min(top * .15, Math.max(top * .04, 3 * loud.slice(0, 25).reduce((t, v) => t + v, 0) / 25)) : top * .02;
+  const hit = loud.findIndex(v => v > line), from = hit > 0 ? (hit + 3) * hop : 0, // the sound enters at the end of that 50 ms
+    cut = x.subarray(from, from + b.sampleRate * CLIP), peak = cut.reduce((m, v) => Math.max(m, Math.abs(v)), .001);
+  await clips('readwrite', s => s.put({ rate: b.sampleRate, pcm: Int16Array.from(cut, v => v / peak * 30000) }, song));
+}
+
 // ================= TV =================
 // "demo" is the practice run: every real round, with nothing sent or saved.
 function host(demo = false) {
@@ -78,14 +109,38 @@ function host(demo = false) {
   function fresh(rounds) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
-      const all = q.room ? [q.room, ...shuffle(ROOMS.filter(x => x !== q.room)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img };
+      const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song };
     }) })) };
+  }
+  function songPanel() {
+    const songs = quiz.flatMap(r => r.qs).map(q => q.song).filter(Boolean), box = $('songs'); if (!box) return;
+    box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button></div></div>`).join('');
+    let busy = null;
+    box.querySelectorAll('.song').forEach((el, i) => {
+      const t = songs[i], say = m => { el.querySelector('.state').textContent = m; }, rec = el.querySelector('.rec');
+      const look = async () => { const c = await getClip(t); say(c ? '✓ Ready' : 'No clip yet'); el.querySelector('.hear').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
+      const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); playSong(t, 1); } catch { await look(); say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } };
+      look();
+      el.querySelector('.hear').onclick = () => playSong(t, 1);
+      el.querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { audio(); keep(f, false); } };
+      rec.onclick = async () => {
+        if (busy) return busy.el === el && busy.stop();
+        hush(); audio(); let mic; busy = { el, stop() {} };
+        try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { busy = null; return say('This browser needs permission to use the microphone.'); }
+        const r = new MediaRecorder(mic), bits = []; let left = 20; const tick = () => say(`Recording. Play the song now. ${left}`), timer = setInterval(() => { if (--left <= 0) busy?.stop(); else tick(); }, 1000);
+        r.ondataavailable = e => bits.push(e.data); r.onstop = () => { mic.getTracks().forEach(x => x.stop()); busy = null; keep(new Blob(bits, { type: r.mimeType }), true); };
+        busy.stop = () => { clearInterval(timer); if (r.state !== 'inactive') r.stop(); };
+        r.start(); tick(); rec.textContent = 'Stop';
+      };
+    });
   }
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
-    ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
+    ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section>
+    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div></section></div>`;
+    songPanel();
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
     m.on('click', e => { const p = e.latlng.wrap(); at = [p.lat, p.lng]; mark?.remove(); mark = dot(m, at, '#cf2233'); });
@@ -185,10 +240,11 @@ function host(demo = false) {
   }
 
   function draw() {
-    map?.remove(); map = null;
+    map?.remove(); map = null; hush();
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q]; let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
     const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
+    const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${s.t === 'answer' ? CLIP : 1}">▶ ${s.t === 'answer' ? 'Play more of it' : 'Play the first second'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
     const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : '';
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
@@ -198,7 +254,7 @@ function host(demo = false) {
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
       const opts = `<div class="opts">${(Q.o || []).map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`, who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
-      h = top + (R.kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : Q.img ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `<div class="mid" style="width:100%">${opts}</div>${who}`);
+      h = top + (R.kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : Q.img ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `${song}<div class="mid" style="width:100%">${opts}</div>${who}`);
     } else if (s.t === 'over') { next = 'See the guesses'; h = `<div class="mid"><h1>That’s the round over</h1><p class="note">Let’s see what everyone said.</p></div>`; }
     else if (s.t === 'guesses' || s.t === 'answer') {
       const rev = s.t === 'answer', A = S.ans[qid(s)] || {}, pts = points(s.r, s.q); next = rev ? s.q + 1 < R.qs.length ? 'Next question' : 'See the leaderboard' : 'Show the answer';
@@ -206,7 +262,7 @@ function host(demo = false) {
       if (R.kind === 'map') {
         const near = Object.entries(A).filter(([id]) => S.players[id]).map(([id, v]) => ({ id, d: km(v, Q.at) })).sort((a, b) => a.d - b.d);
         h = top + `<div class="${rev ? 'beside' : ''}"><div class="map tall" id="gm"></div>${rev ? `<div><h3>${esc(Q.name)}</h3><div class="who list">${near.map(x => `<span>${face(S.players[x.id])}<b>${esc(S.players[x.id].name)}</b>${far(x.d)}${pts[x.id] ? ` <mark>+${pts[x.id]}</mark>` : ''}</span>`).join('')}</div></div>` : ''}</div>`;
-      } else h = top + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
+      } else h = top + song + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n && !song ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
       if (none.length) { const t = `No answer from ${none.join(', ')}.`; h = R.kind === 'map' ? h.replace('</p>', () => `. ${t}</p>`) : h + `<p>${t}</p>`; }
     } else {
       const t = table(s.r), fin = s.t === 'end', w = t.filter(x => x.v === t[0].v); next = fin ? '' : 'Next round';
@@ -219,6 +275,7 @@ function host(demo = false) {
     if ($('quit')) $('quit').onclick = () => location.reload();
     if ($('bots')) $('bots').onclick = bots;
     $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch(() => {}); };
+    if ($('play')) { const b = $('play'); b.onclick = () => playSong(Q.song, +b.dataset.secs); getClip(Q.song).then(c => { if (!c) { b.disabled = true; b.textContent = 'No clip on this device. Play the song from your phone.'; } }); }
     if ($('gm')) {
       map = makeMap($('gm')); const A = S.ans[qid(s)] || {}, at = [];
       for (const [id, v] of Object.entries(A)) if (S.players[id]) { at.push(v); L.marker(v, { icon: L.divIcon({ className: 'pin', html: face(S.players[id]), iconSize: [44, 44] }), title: S.players[id].name }).addTo(map); }
@@ -311,18 +368,19 @@ async function toPhone(room, key, hear, say, got) { listen(() => parent, got); r
 async function pretendTV(room, key, hear, say, got) {
   const box = document.createElement('div'); box.className = 'tvbox';
   box.innerHTML = `<div class="set"><iframe title="The TV screen" allow="fullscreen" src="${esc(location.pathname + location.search)}#practice-tv"></iframe></div>
-    <div class="row"><button class="alt" id="leave">Leave</button><select id="tvround" aria-label="Go to a round"></select><button class="alt" id="tvback">Back</button><button id="tvnext">Next</button></div>`;
+    <div class="row"><button class="alt" id="leave">Leave</button><select id="tvround" aria-label="Go to a round"></select><button class="alt" id="tvplay" aria-label="Play the song" hidden>▶</button><button class="alt" id="tvback">Back</button><button id="tvnext">Next</button></div>`;
   document.body.classList.add('practice'); document.body.prepend(box);
   const set = box.firstElementChild, frame = set.firstElementChild, tv = id => frame.contentDocument?.getElementById(id);
   const fit = () => { frame.style.transform = `scale(${set.clientWidth / 1280})`; }; fit(); new ResizeObserver(fit).observe(set);
   const label = () => {
-    const w = frame.contentWindow, pick = $('tvround'); $('tvnext').disabled = !tv('next'); $('tvback').disabled = !tv('back');
+    const w = frame.contentWindow, pick = $('tvround'); $('tvnext').disabled = !tv('next'); $('tvback').disabled = !tv('back'); $('tvplay').hidden = !tv('play'); $('tvplay').disabled = !!tv('play')?.disabled;
     if (!w?.xqRounds) return;
     if (!pick.length) pick.innerHTML = '<option value="-1">Joining screen</option>' + w.xqRounds.map((n, i) => `<option value="${i}">${i + 1}. ${esc(n)}</option>`).join('');
     pick.value = w.xqRound();
   };
   $('tvround').onchange = e => { frame.contentWindow.xqJump(+e.target.value); label(); };
   $('leave').onclick = () => { location.hash = ''; };
+  $('tvplay').onclick = () => { const b = tv('play'); if (b) playSong(b.dataset.song, +b.dataset.secs); };
   for (const id of ['next', 'back']) $('tv' + id).onclick = () => { tv(id)?.click(); label(); };
   listen(() => frame.contentWindow, m => { got(m); setTimeout(label); });
   return m => frame.contentWindow?.postMessage(m, location.origin);
