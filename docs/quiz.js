@@ -71,7 +71,7 @@ const QUIZ = [
     { q: 'What’s the best Christmas present Granda ever got?', o: ['2 tins of beans', 'A packet of cigarettes', 'Bushmills and ginger ale', 'An orange and a bag of sweets', 'A Kelgar lorry', 'A bike'], n: 'They had holes in them and string over your feet, so you could walk on them.' },
     { q: 'What would Granda do with £1 million?', o: ['Go away on the Concorde', 'Share it out', 'Buy some cigarettes', 'Go on a world cruise', 'Put it in the bank', 'Buy a new jeep'], n: 'He might be waiting a while. It stopped flying in 2003.' },
     { q: 'How much does Granda think a turkey costs?', price: 25 },
-    { q: 'What year does Granda think Kate was born?', year: 2021, n: 'Kate is actually 8.' },
+    { q: 'What year does Granda think Kate was born?', year: 2021 },
     { q: 'What does Granda want to be when he grows up?', o: ['I’m as happy as Larry', 'A farmer', 'A comedian', 'That’s a stupid question', 'No use in asking me that now', 'A barman'] },
     { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Gave a nosy colleague an envelope of shit', 'Skipped Mass to go to the pub', 'Stole a horse', 'Put salt in the sugar bowl at school', 'Hid a dead fish in my friend’s car boot', 'Sold some empty gas canisters to a man I didn’t like'], n: 'The colleague kept going through everyone’s paperwork. He never opened another envelope.' }
   ] }
