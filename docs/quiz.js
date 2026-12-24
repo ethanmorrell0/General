@@ -9,13 +9,13 @@ const ROOMS = ['Kitchen', 'Back kitchen', 'Dining room', 'Living room', 'Pool ro
 // from this list. The clips are recorded on the setup screen and stay on that laptop.
 const SONGS = ['All I Want for Christmas Is You', 'Last Christmas', 'Fairytale of New York', 'Merry Xmas Everybody', 'Driving Home for Christmas', 'I Wish It Could Be Christmas Everyday', 'Step Into Christmas', 'Stay Another Day', 'Do They Know It’s Christmas?', 'Merry Christmas Everyone', 'Wonderful Christmastime', 'Rockin’ Around the Christmas Tree', 'Jingle Bell Rock', 'Feliz Navidad'];
 const QUIZ = [
-  { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
-    { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991', '1983', '1993'] },
-    { q: 'Who was the first person to walk on the Moon?', o: ['Neil Armstrong', 'Buzz Aldrin', 'Yuri Gagarin', 'Michael Collins', 'John Glenn', 'Alan Shepard'], n: 'Michael Collins was there too. He stayed in orbit while the others landed.' },
-    { q: 'Which Roman town was buried when Mount Vesuvius erupted in AD 79?', o: ['Pompeii', 'Carthage', 'Verona', 'Ravenna', 'Syracuse', 'Ostia'] },
-    { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War', 'The Seven Years’ War', 'The Boer War'], n: 'So it really lasted 116 years.' },
-    { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy', 'Germany', 'The Netherlands'] },
-    { q: 'Who was the first woman to win a Nobel Prize?', o: ['Marie Curie', 'Florence Nightingale', 'Mother Teresa', 'Rosalind Franklin', 'Ada Lovelace', 'Amelia Earhart'], n: 'She won for physics in 1903, then again for chemistry in 1911.' }
+  { id: 'history', name: 'History', blurb: 'Type the year on your phone. Closest gets 300 points, second 200, third 100.', kind: 'year', qs: [
+    { q: 'In what year did the Titanic sink?', year: 1912, n: 'It was built in Belfast, and sank on its first voyage.' },
+    { q: 'In what year was the Great Fire of London?', year: 1666, n: 'It started in a bakery on Pudding Lane.' },
+    { q: 'In what year did the Berlin Wall fall?', year: 1989 },
+    { q: 'In what year did Mount Vesuvius bury Pompeii?', year: 79, n: 'AD 79.' },
+    { q: 'In what year was the Statue of Liberty unveiled in New York?', year: 1886, n: 'It was a gift from France.' },
+    { q: 'In what year did Columbus first reach the Americas?', year: 1492 }
   ] },
   { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a picture from the walls of the house. Which room is it in?', qs: [
     { q: 'Which room is this picture in?', room: 'Bathroom', img: 'art/1.jpg' },
@@ -42,7 +42,7 @@ const QUIZ = [
     { q: 'What’s the song?', song: 'Driving Home for Christmas', n: 'Chris Rea, 1986.' },
     { q: 'What’s the song?', song: 'I Wish It Could Be Christmas Everyday', n: 'Wizzard, 1973.' }
   ] },
-  { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 100 points, second 50, third 25.', kind: 'map', qs: [
+  { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 300 points, second 200, third 100.', kind: 'map', qs: [
     { q: 'Where am I?', name: 'Railway Road, Dungannon', at: [54.50147, -6.77232], img: 'places/1.jpg' },
     { q: 'Where am I?', name: 'Thomas Street, Dungannon', at: [54.50744, -6.76891], img: 'places/2.jpg' },
     { q: 'Where am I?', name: 'Ivybank Park, Donaghmore', at: [54.53234, -6.81033], img: 'places/3.jpg' },
