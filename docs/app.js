@@ -298,7 +298,10 @@ function phone(room, key, link = connect) {
 // The real phone screens, with a pretend TV that runs on this device and moves
 // on by itself. Nothing is sent or saved.
 async function pretendTV(room, key, hear, say, got) {
-  const R = QUIZ.find(r => r.id === 'y2026'), qs = R.qs.slice(0, 3).map(q => ({ q: q.q, o: shuffle(q.o) }));
+  const R = { name: 'Practice round' }, qs = [
+    { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes'] },
+    { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black'] },
+    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff'] }].map(q => ({ q: q.q, o: shuffle(q.o) }));
   const steps = [{ t: 'lobby', tv: 'The QR code, with everyone’s faces popping up as they join.' }, { t: 'intro', r: 0, rname: R.name, tv: `Round 1: ${R.name}` },
     ...qs.map((q, i) => ({ t: 'ask', id: '0.' + i, kind: 'choice', o: q.o, n: i + 1, of: 3, rname: R.name, tv: q.q })),
     { t: 'over', tv: 'Everyone’s guesses, then the right answers, then the leaderboard.' }, { t: 'intro', r: 1, rname: 'Where Am I?', tv: 'Round 2: Where Am I?' },

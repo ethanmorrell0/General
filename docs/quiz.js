@@ -6,12 +6,12 @@ const QUIZ = [
   { id: 'malachy', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [] },
   { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
   { id: 'where', name: 'Where Am I?', blurb: 'Look at the TV, then drop your pin on the map. Closest gets 100 points, second 50, third 25.', kind: 'map', qs: [] },
-  { id: 'y2026', name: '2026', blurb: 'How much of this year do you remember?', qs: [
-    { q: 'Who won the 2026 World Cup?', o: ['Spain', 'Argentina', 'France', 'Brazil'], n: 'They beat Argentina 1-0 after extra time.' },
-    { q: 'Mayo ended a 75-year wait for Sam Maguire this year. Who did they beat in the final?', o: ['Kerry', 'Dublin', 'Armagh', 'Galway'], n: 'Mayo 1-20, Kerry 1-17.' },
-    { q: 'Which country won Eurovision with “Bangaranga”?', o: ['Bulgaria', 'Romania', 'Israel', 'Finland'], n: 'It was their first ever win.' },
-    { q: 'Which former footballer won I’m a Celebrity?', o: ['Wayne Rooney', 'Peter Crouch', 'Roy Keane', 'Joe Hart'] },
-    { q: 'Jessie Buckley won the Best Actress Oscar for which film?', o: ['Hamnet', 'Sinners', 'Weapons', 'One Battle After Another'] }
+  { id: 'y2026', name: '2026', blurb: 'How closely were you paying attention this year?', qs: [
+    { q: 'Who scored the winning goal in the 2026 World Cup final?', o: ['Ferran Torres', 'Lamine Yamal', 'Nico Williams', 'Mikel Oyarzabal'], n: 'He came off the bench and scored in the 106th minute. Spain 1, Argentina 0.' },
+    { q: 'Which sixth-tier club knocked the holders, Crystal Palace, out of the FA Cup in January?', o: ['Macclesfield', 'Chorley', 'Tamworth', 'Altrincham'], n: 'Macclesfield were 117 places below Palace.' },
+    { q: 'Four astronauts flew around the Moon on Artemis II in April. Three were American. Which country was the fourth from?', o: ['Canada', 'Japan', 'Italy', 'France'], n: 'Jeremy Hansen, from the Canadian Space Agency.' },
+    { q: 'How many gold medals did Norwegian skier Johannes Klæbo win at the Winter Olympics in February?', o: ['Six', 'Three', 'Four', 'Five'], n: 'He entered six events and won all six.' },
+    { q: 'Which Irish singer got to number one this month with Elton John, singing “Step Into Christmas”?', o: ['CMAT', 'Imelda May', 'Hozier', 'Dermot Kennedy'], n: 'It took the song 53 years to get to the top.' }
   ] },
   { id: 'kelgar', name: 'Northern Cryogenics and Kelgar', blurb: 'How well do you know the business?', qs: [] },
   { id: 'gables', name: 'The Gables', blurb: 'Table for one round, please.', qs: [] },
