@@ -13,7 +13,9 @@ const QUIZ = [
     { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War'], n: 'So it really lasted 116 years.' },
     { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy'] }
   ] },
-  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a painting from the house. Which room is it in?', qs: [] },
+  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a painting from the house. Which room is it in?', qs: [
+    { q: 'Which room is this painting in?', room: 'Bathroom', img: 'art/1.jpg' }
+  ] },
   { id: 'geography', name: 'Geography', blurb: 'From Lough Neagh to the far side of the world.', qs: [
     { q: 'Lough Neagh touches five of Northern Ireland’s six counties. Which one misses out?', o: ['Fermanagh', 'Down', 'Derry', 'Armagh'] },
     { q: 'What is the capital of Australia?', o: ['Canberra', 'Sydney', 'Melbourne', 'Perth'] },
