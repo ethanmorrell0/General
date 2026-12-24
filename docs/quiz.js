@@ -28,7 +28,7 @@ const QUIZ = [
   { id: 'geography', name: 'Geography', blurb: 'Drop three pins on a world map, where closest gets 300 points, second 200, third 100. Then three quick questions for 100 each.', qs: [
     { q: 'Where is Machu Picchu?', name: 'Machu Picchu, Peru', at: [-13.1631, -72.545], kind: 'world' },
     { q: 'Where is Timbuktu?', name: 'Timbuktu, Mali', at: [16.7666, -3.0026], kind: 'world' },
-    { q: 'Where is Uluru, also called Ayers Rock?', name: 'Uluru, Australia', at: [-25.3444, 131.0369], kind: 'world' },
+    { q: 'Where is the Taj Mahal?', name: 'Taj Mahal, India', at: [27.1751, 78.0421], kind: 'world' },
     { q: 'What is the largest desert in the world?', o: ['Antarctica', 'Sahara', 'Arabian Desert', 'Gobi', 'Kalahari', 'Atacama'], n: 'A desert is anywhere with very little rain or snow. The Sahara is the largest hot one.' },
     { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China', 'United Kingdom', 'Canada'], n: 'France has 12, thanks to its islands around the world. China has just one.' },
     { q: 'Which US state is closest to Africa?', o: ['Maine', 'Florida', 'North Carolina', 'New York', 'Massachusetts', 'Virginia'], n: 'Maine sticks out much further east than Florida does.' }
