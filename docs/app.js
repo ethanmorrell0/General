@@ -71,12 +71,12 @@ const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + '
 function host() {
   let cfg = load('xq3-cfg', { off: [], places: [] }), S = load('xq3-host', null), send = null, map = null;
   const persist = () => save('xq3-host', S);
-  const qsOf = r => r.kind === 'map' ? cfg.places : r.qs;
+  const qsOf = r => r.kind === 'map' ? [...r.qs, ...cfg.places] : r.qs;
 
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${QUIZ.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
-    <section class="panel"><h3>Where Am I? places</h3><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
+    <section class="panel"><h3>Where Am I?</h3><p>Your five places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
@@ -183,7 +183,7 @@ function host() {
     map?.remove(); map = null;
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q]; let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
-    const pic = () => { const p = cfg.places[Q.place]; return p ? `<img class="pic" style="max-height:40vh" src="${esc(p.img)}" alt="The mystery place">` : ''; };
+    const pic = () => { const p = qsOf(QUIZ.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
@@ -191,7 +191,8 @@ function host() {
     } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
-      h = top + `<div class="mid" style="width:100%">${R.kind === 'map' ? pic() : `<div class="opts">${Q.o.map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`}</div><p class="note" id="count"></p><div class="crowd small" id="crowd"></div>`;
+      const who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
+      h = top + (R.kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : `<div class="mid" style="width:100%"><div class="opts">${Q.o.map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div></div>${who}`);
     } else if (s.t === 'over') { next = 'See the guesses'; h = `<div class="mid"><h1>That’s the round over</h1><p class="note">Let’s see what everyone said.</p></div>`; }
     else if (s.t === 'guesses' || s.t === 'answer') {
       const rev = s.t === 'answer', A = S.ans[qid(s)] || {}, pts = points(s.r, s.q); next = rev ? s.q + 1 < R.qs.length ? 'Next question' : 'See the leaderboard' : 'Show the answer';

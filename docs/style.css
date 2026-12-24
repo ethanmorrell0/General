@@ -67,3 +67,4 @@ input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 .who.list{flex-direction:column;flex-wrap:nowrap;gap:4px}.who.list span{padding:1px 12px 1px 2px;line-height:1.1}.who.list b{margin-right:auto}.who.list .face{width:33px;height:33px;border-width:2px}
 mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;font-weight:800}
 @media(max-width:760px){.beside{grid-template-columns:1fr}.beside .map.tall{height:50vh}}
+.look .pic{width:100%;height:calc(100vh - 220px);max-height:none;min-height:300px;object-fit:cover;object-position:50% 60%}.look .crowd{margin-top:14px;gap:10px 6px}.look .crowd>*{width:76px;font-size:13px;line-height:1.15}
