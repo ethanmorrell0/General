@@ -15,7 +15,7 @@ const QUIZ = [
     { q: 'In what year did the Berlin Wall fall?', year: 1989 },
     { q: 'In what year did Mount Vesuvius bury Pompeii?', year: 79, n: 'AD 79.' },
     { q: 'In what year was the Statue of Liberty unveiled in New York?', year: 1886, n: 'It was a gift from France.' },
-    { q: 'In what year did Columbus first reach the Americas?', year: 1492 }
+    { q: 'In what year did Arthur Guinness start brewing at St James’s Gate in Dublin?', year: 1759, n: 'He signed a 9,000-year lease. The year is on the Guinness label.' }
   ] },
   { id: 'eskragh', icon: '🖼️', name: 'The Eskragh Art Round', blurb: 'You’ll see a picture from the walls of the house. Which room is it in?', qs: [
     { q: 'Which room is this picture in?', room: 'Bathroom', img: 'art/1.jpg' },
