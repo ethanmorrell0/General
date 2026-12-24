@@ -40,7 +40,7 @@ const QUIZ = [
     { q: 'How much does Kate think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
     { q: 'What year does Kate think Granda was born?', year: 1950, n: 'A stand-in answer for now.' },
     { q: 'What’s the naughtiest thing Kate has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'Who would Kate least like to be stuck in a lift with?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+    { q: 'What does Kate want to be when she grows up?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
   ] },
   { id: 'music', icon: '🎵', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
     { q: 'What’s the song?', song: 'All I Want for Christmas Is You', n: 'Mariah Carey, 1994.' },
@@ -73,6 +73,6 @@ const QUIZ = [
     { q: 'How much does Granda think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
     { q: 'What year does Granda think Kate was born?', year: 2015, n: 'A stand-in answer for now.' },
     { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'Who would Granda least like to be stuck in a lift with?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+    { q: 'What did Granda want to be when he grew up?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
   ] }
 ];
