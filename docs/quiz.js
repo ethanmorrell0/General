@@ -47,7 +47,8 @@ const QUIZ = [
     { q: 'Where am I?', name: 'Thomas Street, Dungannon', at: [54.50744, -6.76891], img: 'places/2.jpg' },
     { q: 'Where am I?', name: 'Ivybank Park, Donaghmore', at: [54.53234, -6.81033], img: 'places/3.jpg' },
     { q: 'Where am I?', name: 'Granville Estate, Granville', at: [54.48888, -6.80147], img: 'places/4.jpg' },
-    { q: 'Where am I?', name: 'Circular Road, Dungannon', at: [54.50586, -6.76374], img: 'places/5.jpg' }
+    { q: 'Where am I?', name: 'Circular Road, Dungannon', at: [54.50586, -6.76374], img: 'places/5.jpg' },
+    { q: 'Where am I?', name: 'Ballysaggart Lough, Eglish Road', at: [54.49525, -6.78009], img: 'places/6.jpg' }
   ] },
   { id: 'sport', name: 'Sport', blurb: 'Up Tyrone.', qs: [
     { q: 'Who captained Tyrone to their first All-Ireland senior football title in 2003?', o: ['Peter Canavan', 'Brian Dooher', 'Seán Cavanagh', 'Owen Mulligan', 'Stephen O’Neill', 'Conor Gormley'] },
