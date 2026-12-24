@@ -88,7 +88,7 @@ const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + '
 
 // ================= SONG CLIPS =================
 // Kept in this browser only: { rate, pcm } for each song, starting where the music does.
-const CLIP = 2; // every clip is exactly this many seconds
+const CLIP = 2; // seconds kept for each song. It plays one, unless the question has its own "secs".
 function clips(mode, fn) {
   return new Promise((yes, no) => {
     const open = indexedDB.open('xmasquiz', 1); open.onerror = () => no(open.error); open.onupgradeneeded = () => open.result.createObjectStore('clips');
@@ -172,7 +172,7 @@ function host(demo = false) {
       if (q.kind === 'world') return { q: q.q, kind: 'world', name: q.name, at: q.at };
       if (q.year != null) return { q: q.q, kind: 'year', a: q.year, n: q.n };
       if (q.price != null) return { q: q.q, kind: 'price', a: q.price, n: q.n };
-      const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song, film: q.film, clue: q.clue };
+      const right = q.room || q.song, all = right ? [right, ...shuffle((q.room ? ROOMS : SONGS).filter(x => x !== right)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img, song: q.song, secs: q.secs, film: q.film, clue: q.clue };
     }) })) };
   }
   function songPanel() {
@@ -180,10 +180,10 @@ function host(demo = false) {
     box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button></div></div>`).join('');
     let busy = null;
     box.querySelectorAll('.song').forEach((el, i) => {
-      const t = songs[i], say = m => { el.querySelector('.state').textContent = m; }, rec = el.querySelector('.rec');
-      const look = async () => { const c = await getClip(t); say(c ? `✓ Ready, ${Math.round(c.pcm.length / c.rate)} seconds` : 'No clip yet'); el.querySelector('.hear').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
+      const t = songs[i], secs = quiz.flatMap(r => r.qs).find(q => q.song === t).secs || 1, say = m => { el.querySelector('.state').textContent = m; }, rec = el.querySelector('.rec');
+      const look = async () => { const c = await getClip(t); say(c ? `✓ Ready, plays ${secs} second${secs > 1 ? 's' : ''}` : 'No clip yet'); el.querySelector('.hear').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
       const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); } catch { await look(); return say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } listen(); };
-      const listen = async () => { try { await playSong(t, CLIP); say('Playing…'); tune.onended = look; } catch (e) { say(e.name === 'NotAllowedError' ? '✓ Ready. Press Listen to hear it.' : `It wouldn’t play (${e.name}: ${e.message}).`); } };
+      const listen = async () => { try { await playSong(t, secs); say('Playing…'); tune.onended = look; } catch (e) { say(e.name === 'NotAllowedError' ? '✓ Ready. Press Listen to hear it.' : `It wouldn’t play (${e.name}: ${e.message}).`); } };
       look();
       el.querySelector('.hear').onclick = listen;
       el.querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { keep(f, false); } };
@@ -235,7 +235,7 @@ function host(demo = false) {
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section>
-    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 5 seconds. It’s cut to the first two seconds of music. Clips stay in this browser.</p><div id="songs"></div><button id="saveall">Save my clips</button><p id="saved" role="status"></p></section>
+    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 5 seconds. It’s cut to where the music starts. Clips stay in this browser.</p><div id="songs"></div><button id="saveall">Save my clips</button><p id="saved" role="status"></p></section>
     <section class="panel"><h3>Film</h3><p>Press Find pictures, right-click one you like and choose Copy image. Then come back here and press Paste. Pictures stay in this browser.</p><div id="films"></div></section></div>`;
     songPanel(); filmPanel(); $('saveall').onclick = saveAll;
     const need = quiz.flatMap(r => r.qs).flatMap(q => q.film ? 'film:' + q.film : q.song || []);
@@ -350,7 +350,7 @@ function host(demo = false) {
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q], kind = kindOf(R, Q); let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
     const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
-    const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${CLIP}">▶ ${s.t === 'answer' ? 'Play it again' : 'Play the song'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
+    const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${Q.secs || 1}">▶ ${s.t === 'answer' ? 'Play it again' : 'Play the song'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
     const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : Q?.film ? `<div id="film"></div>` : '';
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
