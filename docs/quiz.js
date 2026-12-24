@@ -67,12 +67,12 @@ const QUIZ = [
     { q: 'What’s the film?', film: 'Die Hard', clue: '🏢💥🎄', o: ['Die Hard', 'Scrooged', 'Christmas Vacation', 'Jingle All the Way', 'Violent Night', 'Red One'], n: 'It came out in 1988.' },
     { q: 'What’s the film?', film: 'The Grinch', clue: '💚🎁⛰️', o: ['The Grinch', 'The Polar Express', 'The Santa Clause', 'The Nightmare Before Christmas', 'The Muppet Christmas Carol', 'Arthur Christmas'], n: 'It came out in 2000.' }
   ] },
-  { id: 'malachy', icon: '👴', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [], draft: [
-    { q: 'What’s the best Christmas present Granda ever got?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'What would Granda do with £1 million?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'How much does Granda think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
-    { q: 'What year does Granda think Kate was born?', year: 2015, n: 'A stand-in answer for now.' },
-    { q: 'What does Granda want to be when he grows up?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+  { id: 'malachy', icon: '👴', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [
+    { q: 'What’s the best Christmas present Granda ever got?', o: ['Two bean tins on strings, to walk on', 'A wooden lorry made out of old crates', 'An orange and a bag of sweets', 'A second-hand bike with no brakes', 'A real leather football', 'A penknife and a ball of string'] },
+    { q: 'What would Granda do with £1 million?', o: ['Go away on the Concorde', 'Share it out with the family', 'Buy a big farm of land', 'Put it in the bank', 'Go on a long cruise', 'Buy a brand new car'], n: 'He might be waiting a while. It stopped flying in 2003.' },
+    { q: 'How much does Granda think a turkey costs per lb?', price: 2 },
+    { q: 'What year does Granda think Kate was born?', year: 2021, n: 'Kate is actually 8.' },
+    { q: 'What does Granda want to be when he grows up?', o: ['Nothing, he’s as happy as Larry', 'Twenty-one again', 'A Tyrone footballer', 'A farmer with plenty of land', 'A millionaire', 'He says he’ll never grow up'] },
+    { q: 'What’s the naughtiest thing Granda has ever done?', o: ['Left a nosy workmate an envelope of poo', 'Took the tractor out without asking', 'Skipped Mass to go to a match', 'Let the neighbour’s cattle out', 'Put salt in the sugar bowl at work', 'Hid a dead fish in the boss’s car'], n: 'The workmate kept going through everyone’s paperwork. He never opened another envelope.' }
   ] }
 ];
