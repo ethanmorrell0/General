@@ -53,7 +53,7 @@ const QUIZ = [
   // The stills are added on the setup page and stay on that laptop. "clue" shows if there isn't one.
   { id: 'film', name: 'Film', blurb: 'Name the Christmas film from one picture. They get harder as you go.', qs: [
     { q: 'What’s the film?', film: 'Love Actually', clue: '❤️✈️🪧', o: ['Love Actually', 'The Holiday', 'Bridget Jones’s Diary', 'Last Christmas', 'Four Christmases', 'The Family Stone'], n: 'It came out in 2003.' },
-    { q: 'What’s the film?', film: 'Home Alone 2', clue: '👦🗽🕊️', o: ['Home Alone 2', 'Elf', 'The Grinch', 'The Polar Express', 'The Muppet Christmas Carol', 'Nativity!'], n: 'It came out in 1992.' },
+    { q: 'What’s the film?', film: 'Home Alone 2', clue: '👦🗽🕊️', o: ['Home Alone 2', 'Elf', 'The Grinch', 'The Polar Express', 'The Muppet Christmas Carol', 'Home Alone'], n: 'It came out in 1992.' },
     { q: 'What’s the film?', film: 'Nativity!', clue: '🏫⭐🐑', o: ['Nativity!', 'Arthur Christmas', 'Get Santa', 'A Boy Called Christmas', 'The Holiday', 'Last Christmas'], n: 'It came out in 2009.' },
     { q: 'What’s the film?', film: 'Elf', clue: '🧝🍝🗽', o: ['Elf', 'Fred Claus', 'The Santa Clause', 'Arthur Christmas', 'The Grinch', 'Bad Santa'], n: 'It came out in 2003.' },
     { q: 'What’s the film?', film: 'Die Hard', clue: '🏢💥🎄', o: ['Die Hard', 'Lethal Weapon', 'Scrooged', 'Trading Places', 'Gremlins', 'Batman Returns'], n: 'It came out in 1988.' },
