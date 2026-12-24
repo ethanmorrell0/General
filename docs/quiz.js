@@ -2,6 +2,9 @@
 // answer; the page shuffles them. "n" is an optional note shown with the answer.
 // "img" is an optional picture. A round with no questions yet is skipped. "Where am I?" needs a picture, the
 // place name and its position; more places can be added on the setup screen.
+// The art round: give each painting its "room" instead of options, and three wrong
+// rooms are picked at random from this list each time a quiz is opened.
+const ROOMS = ['Kitchen', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back door room'];
 const QUIZ = [
   { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
     { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991'] },

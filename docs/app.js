@@ -78,7 +78,7 @@ function host(demo = false) {
   function fresh(rounds) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
-      const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n, img: q.img };
+      const all = q.room ? [q.room, ...shuffle(ROOMS.filter(x => x !== q.room)).slice(0, 3)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img };
     }) })) };
   }
   function setup() {
