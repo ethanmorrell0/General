@@ -31,7 +31,7 @@ const QUIZ = [
     { q: 'Where is Timbuktu?', name: 'Timbuktu, Mali', at: [16.7666, -3.0026], kind: 'world' },
     { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China', 'United Kingdom', 'Canada'], n: 'France has 12, thanks to its islands around the world. China has just one.' },
     { q: 'Where is Latvia?', name: 'Latvia', at: [56.88, 24.6], kind: 'world' },
-    { q: 'Which US state is closest to Africa?', o: ['Maine', 'Florida', 'North Carolina', 'New York', 'Massachusetts', 'Virginia'], n: 'Maine sticks out much further east than Florida does.' }
+    { q: 'Which county has the most northerly point in Ireland?', o: ['Donegal', 'Antrim', 'Derry', 'Down', 'Sligo', 'Tyrone'], n: 'It’s Malin Head, so the most northerly point isn’t in Northern Ireland.' }
   ] },
   { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
   { id: 'music', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
