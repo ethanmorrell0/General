@@ -78,13 +78,13 @@ function host(demo = false) {
   function fresh(rounds) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
-      const all = q.room ? [q.room, ...shuffle(ROOMS.filter(x => x !== q.room)).slice(0, 3)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img };
+      const all = q.room ? [q.room, ...shuffle(ROOMS.filter(x => x !== q.room)).slice(0, 5)] : q.o, o = shuffle(all); return { q: q.q, o, a: o.indexOf(all[0]), n: q.n, img: q.img };
     }) })) };
   }
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
-    <section class="panel"><h3>Where Am I?</h3><p>Your five places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
+    <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
@@ -306,9 +306,9 @@ function phone(room, key, link = connect) {
 // to each other inside this browser. You press Next, and pretend players join in.
 const DEMO = [
   { id: 'demo', name: 'Practice Round', blurb: 'Three easy ones to get you going.', qs: [
-    { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes'] },
-    { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black'] },
-    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff'] }] },
+    { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes', 'Sushi', 'Toast'] },
+    { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black', 'Pink', 'White'] },
+    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff', 'Elsa', 'Anna'] }] },
   { id: 'demomap', name: 'Where Am I?', blurb: 'Find the place on your map. The closest pin gets the most points.', kind: 'map', qs: QUIZ.find(r => r.id === 'where').qs }];
 const listen = (from, fn) => addEventListener('message', e => { if (e.source === from() && e.origin === location.origin) fn(e.data); });
 async function toPhone(room, key, hear, say, got) { listen(() => parent, got); return m => parent.postMessage(m, location.origin); }
