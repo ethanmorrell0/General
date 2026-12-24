@@ -87,3 +87,4 @@ mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;
 .year{color:var(--gold);font-family:"Lilita One",sans-serif;font-size:clamp(56px,8vw,104px);line-height:1}
 .yr{font-size:24px;font-weight:800}.yr input{font:400 54px "Lilita One",sans-serif;text-align:center;margin-top:10px;min-height:92px}.yr input::placeholder{font-size:28px;color:#5d6b65}
 @media(max-width:760px){.years{grid-template-columns:1fr}}
+.map.world{background:#9cc9dc}
