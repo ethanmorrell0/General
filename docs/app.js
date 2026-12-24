@@ -68,7 +68,7 @@ function km([a, b], [c, d]) { const r = Math.PI / 180, h = Math.sin((c - a) * r 
 const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d).toLocaleString() + ' km';
 
 // ================= TV =================
-// "demo" is the practice run: its own questions, and nothing sent or saved.
+// "demo" is the practice run: easy questions plus the real places, and nothing sent or saved.
 function host(demo = false) {
   const quiz = demo ? DEMO : QUIZ;
   let cfg = demo ? { off: [], places: [] } : load('xq3-cfg', { off: [], places: [] }), S = demo ? null : load('xq3-host', null), send = null, map = null;
@@ -180,7 +180,7 @@ function host(demo = false) {
   }
   function botsAnswer() {
     const s = cur(); if (s.t !== 'ask') return; const R = S.rounds[s.r], A = S.ans[qid(s)] ||= {};
-    const p = people().find(([id, p]) => p.bot && !Object.hasOwn(A, id)); if (!p || Math.random() < .5) return;
+    const p = people().find(([id, p]) => p.bot && !Object.hasOwn(A, id)); if (!p || !demo && Math.random() < .5) return;
     A[p[0]] = R.kind === 'map' ? [54.46 + Math.random() * .1, -6.85 + Math.random() * .1] : Math.floor(Math.random() * R.qs[s.q].o.length); persist(); crowd(); cast();
   }
 
@@ -308,8 +308,7 @@ const DEMO = [
     { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes'] },
     { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black'] },
     { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff'] }] },
-  { id: 'demomap', name: 'Where Am I?', blurb: 'Find the place on your map. The closest pin gets the most points.', kind: 'map', qs: [
-    { q: 'Where am I?', name: 'Donaghmore', at: [54.5312, -6.8135], img: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1124 700"><path fill="#9cc7e6" d="M0 0h1124v700H0z"/><path fill="#5b8f4a" d="M0 400q300-90 600-20t524-30v350H0z"/><path fill="#555c60" d="M180 700l340-320h50l330 320z"/><path stroke="#fff" stroke-width="10" stroke-dasharray="50 40" d="M543 400v300"/><path fill="#777" d="M250 330h16v230h-16zM850 330h16v230h-16z"/><rect x="190" y="170" width="744" height="190" rx="18" fill="#fff" stroke="#222" stroke-width="8"/><text x="562" y="262" font-family="sans-serif" font-weight="700" font-size="80" text-anchor="middle">Donaghmore</text><text x="562" y="325" font-family="sans-serif" font-size="34" text-anchor="middle">The real round shows Street View here</text></svg>') }] }];
+  { id: 'demomap', name: 'Where Am I?', blurb: 'Find the place on your map. The closest pin gets the most points.', kind: 'map', qs: QUIZ.find(r => r.id === 'where').qs }];
 const listen = (from, fn) => addEventListener('message', e => { if (e.source === from() && e.origin === location.origin) fn(e.data); });
 async function toPhone(room, key, hear, say, got) { listen(() => parent, got); return m => parent.postMessage(m, location.origin); }
 async function pretendTV(room, key, hear, say, got) {
