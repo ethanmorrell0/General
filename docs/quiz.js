@@ -4,7 +4,7 @@
 // place name and its position; more places can be added on the setup screen.
 // The art round: give each painting its "room" instead of options, and five wrong
 // rooms are picked at random from this list each time a quiz is opened.
-const ROOMS = ['Kitchen', 'Back kitchen', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back door room', 'Bathroom', 'Granda’s bathroom'];
+const ROOMS = ['Kitchen', 'Utility room', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back kitchen', 'Bathroom', 'Granda’s bathroom'];
 // The music round works the same way: "song" is the answer, and the wrong ones come
 // from this list. The clips are recorded on the setup screen and stay on that laptop.
 const SONGS = ['All I Want for Christmas Is You', 'Last Christmas', 'Fairytale of New York', 'Merry Xmas Everybody', 'Driving Home for Christmas', 'I Wish It Could Be Christmas Everyday', 'Step Into Christmas', 'Stay Another Day', 'Do They Know It’s Christmas?', 'Merry Christmas Everyone', 'Wonderful Christmastime', 'Rockin’ Around the Christmas Tree', 'Jingle Bell Rock', 'Feliz Navidad'];
@@ -20,8 +20,8 @@ const QUIZ = [
   { id: 'eskragh', icon: '🖼️', name: 'The Eskragh Art Round', blurb: 'You’ll see a picture from the walls of the house. Which room is it in?', qs: [
     { q: 'Which room is this picture in?', room: 'Bathroom', img: 'art/1.jpg' },
     { q: 'Which room is this picture in?', room: 'Blue room', img: 'art/2.jpg' },
-    { q: 'Which room is this picture in?', room: 'Back door room', img: 'art/3.jpg' },
-    { q: 'Which room is this picture in?', room: 'Back kitchen', img: 'art/4.jpg' },
+    { q: 'Which room is this picture in?', room: 'Back kitchen', img: 'art/3.jpg' },
+    { q: 'Which room is this picture in?', room: 'Utility room', img: 'art/4.jpg' },
     { q: 'Which room is this picture in?', room: 'Gareth’s room', img: 'art/5.jpg' },
     { q: 'Which room is this picture in?', room: 'Miley suite', img: 'art/6.jpg' }
   ] },
