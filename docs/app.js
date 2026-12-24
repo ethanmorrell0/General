@@ -88,7 +88,7 @@ const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + '
 
 // ================= SONG CLIPS =================
 // Kept in this browser only: { rate, pcm } for each song, starting where the music does.
-const CLIP = 10;
+const CLIP = 2; // every clip is exactly this many seconds
 function clips(mode, fn) {
   return new Promise((yes, no) => {
     const open = indexedDB.open('xmasquiz', 1); open.onerror = () => no(open.error); open.onupgradeneeded = () => open.result.createObjectStore('clips');
@@ -102,17 +102,28 @@ const getClip = async song => held[song] ||= await clips('readonly', s => s.get(
 const getStill = film => getClip('film:' + film);
 async function saveStill(film, blob) { const pic = await shrink(blob, 1280); await clips('readwrite', s => s.put(pic, 'film:' + film)); held['film:' + film] = pic; }
 // film.bin holds the family's film pictures and song clips, locked. The key is only in the private link, never in here.
-async function unlock(keyHex) {
+const hex = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
+const open_ = async (key, iv, data) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data));
+const grab = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); return r; };
+async function unlock(rawKey) {
+  const b = new Uint8Array(await (await grab('film.bin')).arrayBuffer()), key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+  const { films, songs } = JSON.parse(new TextDecoder().decode(await open_(key, b.slice(0, 12), b.slice(12))));
+  const put = async (k, v) => { await clips('readwrite', s => s.put(v, k)); held[k] = v; };
+  for (const [t, p] of Object.entries(films)) await put('film:' + t, p);
+  for (const [t, c] of Object.entries(songs)) await put(t, { rate: c.rate, pcm: new Int16Array(Uint8Array.from(atob(c.pcm), x => x.charCodeAt(0)).buffer) });
+  navigator.storage?.persist?.().catch(() => {});
+  return `All ${Object.keys(films).length} film pictures and ${Object.keys(songs).length} songs are in on this device.`;
+}
+// The password opens the same key. lock.json is no use without it.
+async function passKey(words) {
+  const l = await (await grab('lock.json')).json(), text = words.toLowerCase().match(/[a-z]+/g)?.join(' ') || '';
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: hex(l.salt), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return open_(key, hex(l.iv), hex(l.key));
+}
+async function byLink(keyHex) {
   $app.innerHTML = '<div class="mid"><h1>Adding your pictures and songs</h1><p class="note dots">Just a second</p></div>'; let done;
-  try {
-    const f = await fetch('film.bin', { cache: 'no-cache' }); if (!f.ok) throw Error(f.status);
-    const b = new Uint8Array(await f.arrayBuffer()), key = await crypto.subtle.importKey('raw', Uint8Array.from(keyHex.match(/../g), h => parseInt(h, 16)), 'AES-GCM', false, ['decrypt']);
-    const { films, songs } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))));
-    const put = async (k, v) => { await clips('readwrite', s => s.put(v, k)); held[k] = v; };
-    for (const [t, p] of Object.entries(films)) await put('film:' + t, p);
-    for (const [t, c] of Object.entries(songs)) await put(t, { rate: c.rate, pcm: new Int16Array(Uint8Array.from(atob(c.pcm), x => x.charCodeAt(0)).buffer) });
-    done = `All ${Object.keys(films).length} film pictures and ${Object.keys(songs).length} songs are in on this device.`;
-  } catch { done = 'The pictures and songs didn’t load. Check you have the whole link and open it again.'; }
+  try { done = await unlock(hex(keyHex)); } catch { done = 'The pictures and songs didn’t load. Check you have the whole link and open it again.'; }
   history.replaceState(null, '', location.pathname + location.search); host(); $('msg').textContent = done;
 }
 const tune = new Audio();
@@ -141,8 +152,9 @@ async function saveClip(song, blob, mic) {
   const line = mic ? Math.min(top * .15, Math.max(top * .04, 3 * loud.slice(0, 25).reduce((t, v) => t + v, 0) / 25)) : top * .02;
   // It has to stay loud for a moment, so a tap or a bump doesn't count.
   const on = loud.findIndex((v, i) => v > line && loud.slice(i, i + 30).filter(x => x > line).length > 20), hit = on < 0 ? loud.findIndex(v => v > line) : on, from = hit > 0 ? (hit + 3) * hop : 0, // the sound enters at the end of that 50 ms
-    cut = x.subarray(from, from + b.sampleRate * CLIP), peak = cut.reduce((m, v) => Math.max(m, Math.abs(v)), .001);
-  const clip = { rate: b.sampleRate, pcm: Int16Array.from(cut, v => v / peak * 30000) };
+    cut = x.slice(from, from + b.sampleRate * CLIP), fade = Math.min(cut.length, Math.round(b.sampleRate * .03)), peak = cut.reduce((m, v) => Math.max(m, Math.abs(v)), .001);
+  const pcm = new Int16Array(b.sampleRate * CLIP); cut.forEach((v, i) => { pcm[i] = v / peak * 30000 * Math.min(1, (cut.length - i) / fade); });
+  const clip = { rate: b.sampleRate, pcm };
   await clips('readwrite', s => s.put(clip, song)); held[song] = clip;
 }
 
@@ -165,15 +177,15 @@ function host(demo = false) {
   }
   function songPanel() {
     const songs = quiz.flatMap(r => r.qs).map(q => q.song).filter(Boolean), box = $('songs'); if (!box) return;
-    box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button><button class="alt hear all" hidden>Listen to it all</button></div></div>`).join('');
+    box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button></div></div>`).join('');
     let busy = null;
     box.querySelectorAll('.song').forEach((el, i) => {
       const t = songs[i], say = m => { el.querySelector('.state').textContent = m; }, rec = el.querySelector('.rec');
-      const look = async () => { const c = await getClip(t); say(c ? `✓ Ready, ${Math.round(c.pcm.length / c.rate)} seconds` : 'No clip yet'); el.querySelector('.hear').hidden = el.querySelector('.all').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
-      const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); } catch { await look(); return say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } listen(1); };
-      const listen = async secs => { try { await playSong(t, secs); say(secs > 1 ? 'Playing it all…' : 'Playing the first second…'); tune.onended = look; } catch (e) { say(e.name === 'NotAllowedError' ? '✓ Ready. Press Listen to hear it.' : `It wouldn’t play (${e.name}: ${e.message}).`); } };
+      const look = async () => { const c = await getClip(t); say(c ? `✓ Ready, ${Math.round(c.pcm.length / c.rate)} seconds` : 'No clip yet'); el.querySelector('.hear').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
+      const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); } catch { await look(); return say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } listen(); };
+      const listen = async () => { try { await playSong(t, CLIP); say('Playing…'); tune.onended = look; } catch (e) { say(e.name === 'NotAllowedError' ? '✓ Ready. Press Listen to hear it.' : `It wouldn’t play (${e.name}: ${e.message}).`); } };
       look();
-      el.querySelector('.hear').onclick = () => listen(1); el.querySelector('.all').onclick = () => listen(CLIP);
+      el.querySelector('.hear').onclick = listen;
       el.querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { keep(f, false); } };
       rec.onclick = async () => {
         if (busy) return busy.el === el && busy.stop();
@@ -219,12 +231,20 @@ function host(demo = false) {
   }
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
+    <form class="panel" id="getall" hidden><h3>Get the pictures and songs on this device</h3><label>Password<input id="pw" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button>Get them</button><p id="pwmsg" role="status"></p></form>
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section>
-    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div><button id="saveall">Save my clips</button><p id="saved" role="status"></p></section>
+    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 5 seconds. It’s cut to the first two seconds of music. Clips stay in this browser.</p><div id="songs"></div><button id="saveall">Save my clips</button><p id="saved" role="status"></p></section>
     <section class="panel"><h3>Film</h3><p>Press Find pictures, right-click one you like and choose Copy image. Then come back here and press Paste. Pictures stay in this browser.</p><div id="films"></div></section></div>`;
     songPanel(); filmPanel(); $('saveall').onclick = saveAll;
+    const need = quiz.flatMap(r => r.qs).flatMap(q => q.film ? 'film:' + q.film : q.song || []);
+    Promise.all(need.map(getClip)).then(all => { if ($('getall')) $('getall').hidden = all.every(Boolean); });
+    $('getall').onsubmit = async e => {
+      e.preventDefault(); const say = t => { $('pwmsg').textContent = t; }; say('Getting them…'); let key;
+      try { key = await passKey($('pw').value); } catch (x) { return say(x.name === 'OperationError' ? 'That password isn’t right. Try again.' : 'That didn’t load. Check the internet and try again.'); }
+      try { const done = await unlock(key); setup(); $('msg').textContent = done; } catch (x) { say(`They couldn’t be saved on this device (${x.name}). If this is a private tab, use a normal one.`); }
+    };
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
     m.on('click', e => { const p = e.latlng.wrap(); at = [p.lat, p.lng]; mark?.remove(); mark = dot(m, at, '#cf2233'); });
@@ -330,7 +350,7 @@ function host(demo = false) {
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q], kind = kindOf(R, Q); let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
     const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
-    const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${s.t === 'answer' ? CLIP : 1}">▶ ${s.t === 'answer' ? 'Play more of it' : 'Play the first second'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
+    const song = Q?.song ? `<div class="playbar"><button id="play" data-song="${esc(Q.song)}" data-secs="${CLIP}">▶ ${s.t === 'answer' ? 'Play it again' : 'Play the song'}</button>${s.t === 'answer' ? `<span class="note">${esc(Q.n)}</span>` : ''}</div>` : '';
     const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : Q?.film ? `<div id="film"></div>` : '';
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
@@ -491,5 +511,5 @@ addEventListener('hashchange', () => location.reload());
 if (!window.isSecureContext) $app.innerHTML = '<h1>Open this page with https</h1><p>The link needs to start with https:// to work.</p>';
 else if (location.hash === '#practice') phone('practice', '', pretendTV);
 else if (location.hash === '#practice-tv' && parent !== window) host(true);
-else if (m) phone(m[1], m[2]); else if (pics) unlock(pics[1]); else host();
+else if (m) phone(m[1], m[2]); else if (pics) byLink(pics[1]); else host();
 }

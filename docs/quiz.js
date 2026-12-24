@@ -42,7 +42,7 @@ const QUIZ = [
     { q: 'What does Kate want to be when she grows up?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
     { q: 'What’s the naughtiest thing Kate has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
   ] },
-  { id: 'music', icon: '🎵', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
+  { id: 'music', icon: '🎵', name: 'Music', blurb: 'You’ll hear the first two seconds of a Christmas song. What is it?', qs: [
     { q: 'What’s the song?', song: 'All I Want for Christmas Is You', n: 'Mariah Carey, 1994.' },
     { q: 'What’s the song?', song: 'Last Christmas', n: 'Wham!, 1984.' },
     { q: 'What’s the song?', song: 'Fairytale of New York', n: 'The Pogues and Kirsty MacColl, 1987.' },
