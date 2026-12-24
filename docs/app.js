@@ -68,10 +68,10 @@ function km([a, b], [c, d]) { const r = Math.PI / 180, h = Math.sin((c - a) * r 
 const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d).toLocaleString() + ' km';
 
 // ================= TV =================
-// "demo" is the practice run: easy questions plus the real places, and nothing sent or saved.
+// "demo" is the practice run: every real round, with nothing sent or saved.
 function host(demo = false) {
   const quiz = demo ? DEMO : QUIZ;
-  let cfg = demo ? { off: [], places: [] } : load('xq3-cfg', { off: [], places: [] }), S = demo ? null : load('xq3-host', null), send = null, map = null;
+  let cfg = load('xq3-cfg', { off: [], places: [] }), S = demo ? null : load('xq3-host', null), send = null, map = null;
   const persist = () => demo || save('xq3-host', S);
   const qsOf = r => r.kind === 'map' ? [...r.qs, ...cfg.places] : r.qs;
 
@@ -235,7 +235,7 @@ function host(demo = false) {
     setInterval(cast, 2000); setInterval(botsAnswer, 900);
     document.addEventListener('keydown', e => { if (e.target.closest('input,button,a,summary,.map')) return; if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); $('next')?.click(); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) $('back')?.click(); });
   }
-  if (demo) { fresh(quiz); start(); bots(); } else setup();
+  if (demo) { fresh(quiz); start(); bots(); window.xqRounds = S.rounds.map(r => r.name); window.xqRound = () => cur().r ?? -1; window.xqJump = r => { S.i = r < 0 ? -1 : steps.findIndex(s => s.r === r); go(0); }; } else setup();
 }
 
 // ================= PHONE =================
@@ -304,22 +304,24 @@ function phone(room, key, link = connect) {
 // ================= PRACTICE =================
 // The real TV page runs in a frame above the real phone page, and the two talk
 // to each other inside this browser. You press Next, and pretend players join in.
-const DEMO = [
-  { id: 'demo', name: 'Practice Round', blurb: 'Three easy ones to get you going.', qs: [
-    { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes', 'Sushi', 'Toast'] },
-    { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black', 'Pink', 'White'] },
-    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff', 'Elsa', 'Anna'] }] },
-  { id: 'demomap', name: 'Where Am I?', blurb: 'Find the place on your map. The closest pin gets the most points.', kind: 'map', qs: QUIZ.find(r => r.id === 'where').qs }];
+// Rounds still waiting for questions get one stand-in, so every round can be seen.
+const DEMO = QUIZ.map(r => r.qs.length ? r : { ...r, qs: [{ q: 'This round’s questions will go here', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }] });
 const listen = (from, fn) => addEventListener('message', e => { if (e.source === from() && e.origin === location.origin) fn(e.data); });
 async function toPhone(room, key, hear, say, got) { listen(() => parent, got); return m => parent.postMessage(m, location.origin); }
 async function pretendTV(room, key, hear, say, got) {
   const box = document.createElement('div'); box.className = 'tvbox';
   box.innerHTML = `<div class="set"><iframe title="The TV screen" allow="fullscreen" src="${esc(location.pathname + location.search)}#practice-tv"></iframe></div>
-    <div class="row"><button class="alt" id="leave">Leave</button><b></b><button class="alt" id="tvback">Back</button><button id="tvnext">Next</button></div>`;
+    <div class="row"><button class="alt" id="leave">Leave</button><select id="tvround" aria-label="Go to a round"></select><button class="alt" id="tvback">Back</button><button id="tvnext">Next</button></div>`;
   document.body.classList.add('practice'); document.body.prepend(box);
   const set = box.firstElementChild, frame = set.firstElementChild, tv = id => frame.contentDocument?.getElementById(id);
   const fit = () => { frame.style.transform = `scale(${set.clientWidth / 1280})`; }; fit(); new ResizeObserver(fit).observe(set);
-  const label = () => { const n = tv('next'); $('tvnext').textContent = n?.textContent || 'Next'; $('tvnext').disabled = !n; $('tvback').disabled = !tv('back'); };
+  const label = () => {
+    const w = frame.contentWindow, pick = $('tvround'); $('tvnext').disabled = !tv('next'); $('tvback').disabled = !tv('back');
+    if (!w?.xqRounds) return;
+    if (!pick.length) pick.innerHTML = '<option value="-1">Joining screen</option>' + w.xqRounds.map((n, i) => `<option value="${i}">${i + 1}. ${esc(n)}</option>`).join('');
+    pick.value = w.xqRound();
+  };
+  $('tvround').onchange = e => { frame.contentWindow.xqJump(+e.target.value); label(); };
   $('leave').onclick = () => { location.hash = ''; };
   for (const id of ['next', 'back']) $('tv' + id).onclick = () => { tv(id)?.click(); label(); };
   listen(() => frame.contentWindow, m => { got(m); setTimeout(label); });

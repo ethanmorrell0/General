@@ -69,7 +69,7 @@ mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;
 .look .pic{width:100%;height:calc(100vh - 220px);max-height:none;min-height:300px;object-fit:cover;object-position:50% 60%}.look .crowd{margin-top:14px;gap:10px 6px}.look .crowd>*{width:76px;font-size:13px;line-height:1.15}
 .tvbox{position:sticky;top:0;z-index:5;background:var(--ink);padding:8px;display:grid;gap:8px}.tvbox .row{flex-wrap:nowrap;gap:8px}.tvbox .row b{margin-right:auto;font-size:15px}.tvbox button{padding:6px 14px;min-height:44px;font-size:16px}
 .set{aspect-ratio:16/9;overflow:hidden;border-radius:8px;width:100%}.set iframe{width:1280px;height:720px;border:0;transform-origin:0 0;display:block}
-.practice main{min-height:0;padding-bottom:60px}.practice .phone .map{height:max(200px,calc(100dvh - 56vw - 270px))}.practice .phone{padding-top:14px;gap:12px}.practice .phone h2{font-size:21px}.tvbox button{white-space:nowrap}.practice .phone .opts{grid-template-columns:1fr 1fr!important}.practice .phone .opt{min-height:60px;padding:8px 12px;gap:10px;font-size:19px}
+.practice main{min-height:0;padding-bottom:60px}.practice .phone .map{height:max(200px,calc(100dvh - 56vw - 270px))}.practice .phone{padding-top:14px;gap:12px}.practice .phone h2{font-size:21px}.tvbox button{white-space:nowrap}
 @media(max-width:899px){.set iframe{pointer-events:none}.practice .phone .selfie,.practice .blank{width:110px;height:110px}}
 @media(min-width:900px){body.practice{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tvbox{padding:20px;gap:14px;min-height:100dvh;align-content:center}.practice .phone .map{height:58dvh}}
 .art{grid-template-columns:minmax(0,1fr) 440px;align-items:start}.art .pic{justify-self:center;max-height:calc(100vh - 220px);width:auto}.art .opts{grid-template-columns:1fr;gap:8px;margin-block:0!important}.art .opt{min-height:42px;padding:4px 16px;font-size:22px}.art .guess{gap:5px}.art .who{min-height:0;gap:5px}.art .who span{font-size:14px;padding:1px 9px 1px 1px}.art .who .face{width:28px;height:28px;border-width:2px}
@@ -78,3 +78,5 @@ mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;
 @media(max-width:760px){.opts{grid-template-columns:1fr 1fr}}
 @media(min-width:761px){.guess .who{gap:5px}.guess .who span{font-size:15px;padding:1px 9px 1px 1px}.guess .who .face{width:28px;height:28px;border-width:2px}.guess .who{min-height:34px}.art .guess .who{min-height:0}.art .guess .who span{font-size:14px}}
 .art .crowd.small .face{width:38px;height:38px}.art .note{margin-top:8px}.art .crowd{margin-top:4px;gap:4px 6px}
+@media(max-width:899px){.practice .phone .opts{grid-template-columns:1fr 1fr!important}.practice .phone .opt{min-height:60px;padding:8px 10px;gap:8px;font-size:16px}}
+.tvbox select{flex:1 1 0;min-height:44px;padding:6px 8px;border:0;border-radius:12px;background:#fff;color:var(--ink);font-size:16px}
