@@ -182,6 +182,21 @@ function host(demo = false) {
       };
     });
   }
+  // Every clip in one WAV, in order, each with its own ten seconds. A missing one is left silent.
+  async function saveAll() {
+    const songs = quiz.flatMap(r => r.qs).map(q => q.song).filter(Boolean), say = m => { $('saved').textContent = m; }, rate = 22050; let got = 0;
+    say('Putting them together…');
+    try {
+      const o = new OfflineAudioContext(1, rate * CLIP * songs.length, rate);
+      for (const [i, t] of songs.entries()) { const c = await getClip(t); if (!c) continue; got++; const b = o.createBuffer(1, c.pcm.length, c.rate), n = o.createBufferSource(); b.copyToChannel(Float32Array.from(c.pcm, v => v / 32768), 0); n.buffer = b; n.connect(o.destination); n.start(i * CLIP); }
+      if (!got) return say('There are no clips on this device yet.');
+      const pcm = Int16Array.from((await o.startRendering()).getChannelData(0), v => Math.max(-1, Math.min(1, v)) * 32767), file = new File([wav({ rate, pcm }, CLIP * songs.length)], 'quiz-songs.wav', { type: 'audio/wav' });
+      let shared = false;
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); shared = true; } catch (e) { if (e.name === 'AbortError') return say(''); }
+      if (!shared) { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+      say(`Saved ${got} of ${songs.length} songs in quiz-songs.wav.`);
+    } catch (e) { say(`That didn’t work (${e.name}). Try again.`); }
+  }
   function filmPanel() {
     const films = quiz.flatMap(r => r.qs).filter(q => q.film), box = $('films'); if (!box) return;
     box.innerHTML = films.map((q, i) => `<div class="still"><b>${i + 1}. ${esc(q.film)}</b><span class="state"></span><img alt="" hidden><div class="row"><a class="file" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent(`"${q.film.replace('’', "'")}" ${q.n.match(/\d{4}/)} film still`)}">Find pictures</a><button class="paste">Paste</button><label class="file">Use a file<input type="file" accept="image/*"></label><button class="alt bin" hidden>Remove</button></div></div>`).join('');
@@ -203,9 +218,9 @@ function host(demo = false) {
     <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section>
-    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div></section>
+    <section class="panel"><h3>Music</h3><p>Press Record, then play the song from the very start on your phone, held near this laptop. Stop after about 12 seconds. It’s trimmed to where the music starts. Clips stay in this browser.</p><div id="songs"></div><button id="saveall">Save my clips</button><p id="saved" role="status"></p></section>
     <section class="panel"><h3>Film</h3><p>Press Find pictures, right-click one you like and choose Copy image. Then come back here and press Paste. Pictures stay in this browser.</p><div id="films"></div></section></div>`;
-    songPanel(); filmPanel();
+    songPanel(); filmPanel(); $('saveall').onclick = saveAll;
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
     let at = null, mark = null; const m = makeMap($('pm'), true);
     m.on('click', e => { const p = e.latlng.wrap(); at = [p.lat, p.lng]; mark?.remove(); mark = dot(m, at, '#cf2233'); });
