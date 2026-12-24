@@ -101,6 +101,18 @@ const getClip = async song => held[song] ||= await clips('readonly', s => s.get(
 // Film stills are kept in the same place, as "film:" and the title.
 const getStill = film => getClip('film:' + film);
 async function saveStill(film, blob) { const pic = await shrink(blob, 1280); await clips('readwrite', s => s.put(pic, 'film:' + film)); held['film:' + film] = pic; }
+// film.bin holds the family's film pictures, locked. The key is only in the private link, never in here.
+async function unlock(keyHex) {
+  $app.innerHTML = '<div class="mid"><h1>Adding your film pictures</h1><p class="note dots">Just a second</p></div>'; let done;
+  try {
+    const f = await fetch('film.bin'); if (!f.ok) throw Error(f.status);
+    const b = new Uint8Array(await f.arrayBuffer()), key = await crypto.subtle.importKey('raw', Uint8Array.from(keyHex.match(/../g), h => parseInt(h, 16)), 'AES-GCM', false, ['decrypt']);
+    const pics = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))));
+    for (const [t, p] of Object.entries(pics)) { await clips('readwrite', s => s.put(p, 'film:' + t)); held['film:' + t] = p; }
+    done = `All ${Object.keys(pics).length} film pictures are in on this device.`;
+  } catch { done = 'The film pictures didn’t load. Check you have the whole link and open it again.'; }
+  history.replaceState(null, '', location.pathname + location.search); host(); $('msg').textContent = done;
+}
 const tune = new Audio();
 const hush = () => tune.pause();
 // An ordinary WAV file, cut to exactly the length wanted, with a quick fade at the end.
@@ -447,10 +459,10 @@ async function pretendTV(room, key, hear, say, got) {
   return m => frame.contentWindow?.postMessage(m, location.origin);
 }
 
-const m = location.hash.match(/^#([0-9a-f]{12})\.([0-9a-f]{32})$/);
+const pics = location.hash.match(/^#pics=([0-9a-f]{32})$/), m = location.hash.match(/^#([0-9a-f]{12})\.([0-9a-f]{32})$/);
 addEventListener('hashchange', () => location.reload());
 if (!window.isSecureContext) $app.innerHTML = '<h1>Open this page with https</h1><p>The link needs to start with https:// to work.</p>';
 else if (location.hash === '#practice') phone('practice', '', pretendTV);
 else if (location.hash === '#practice-tv' && parent !== window) host(true);
-else if (m) phone(m[1], m[2]); else host();
+else if (m) phone(m[1], m[2]); else if (pics) unlock(pics[1]); else host();
 }
