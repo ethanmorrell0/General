@@ -101,16 +101,18 @@ const getClip = async song => held[song] ||= await clips('readonly', s => s.get(
 // Film stills are kept in the same place, as "film:" and the title.
 const getStill = film => getClip('film:' + film);
 async function saveStill(film, blob) { const pic = await shrink(blob, 1280); await clips('readwrite', s => s.put(pic, 'film:' + film)); held['film:' + film] = pic; }
-// film.bin holds the family's film pictures, locked. The key is only in the private link, never in here.
+// film.bin holds the family's film pictures and song clips, locked. The key is only in the private link, never in here.
 async function unlock(keyHex) {
-  $app.innerHTML = '<div class="mid"><h1>Adding your film pictures</h1><p class="note dots">Just a second</p></div>'; let done;
+  $app.innerHTML = '<div class="mid"><h1>Adding your pictures and songs</h1><p class="note dots">Just a second</p></div>'; let done;
   try {
-    const f = await fetch('film.bin'); if (!f.ok) throw Error(f.status);
+    const f = await fetch('film.bin', { cache: 'no-cache' }); if (!f.ok) throw Error(f.status);
     const b = new Uint8Array(await f.arrayBuffer()), key = await crypto.subtle.importKey('raw', Uint8Array.from(keyHex.match(/../g), h => parseInt(h, 16)), 'AES-GCM', false, ['decrypt']);
-    const pics = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))));
-    for (const [t, p] of Object.entries(pics)) { await clips('readwrite', s => s.put(p, 'film:' + t)); held['film:' + t] = p; }
-    done = `All ${Object.keys(pics).length} film pictures are in on this device.`;
-  } catch { done = 'The film pictures didn’t load. Check you have the whole link and open it again.'; }
+    const { films, songs } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))));
+    const put = async (k, v) => { await clips('readwrite', s => s.put(v, k)); held[k] = v; };
+    for (const [t, p] of Object.entries(films)) await put('film:' + t, p);
+    for (const [t, c] of Object.entries(songs)) await put(t, { rate: c.rate, pcm: new Int16Array(Uint8Array.from(atob(c.pcm), x => x.charCodeAt(0)).buffer) });
+    done = `All ${Object.keys(films).length} film pictures and ${Object.keys(songs).length} songs are in on this device.`;
+  } catch { done = 'The pictures and songs didn’t load. Check you have the whole link and open it again.'; }
   history.replaceState(null, '', location.pathname + location.search); host(); $('msg').textContent = done;
 }
 const tune = new Audio();
