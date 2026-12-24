@@ -68,14 +68,22 @@ function km([a, b], [c, d]) { const r = Math.PI / 180, h = Math.sin((c - a) * r 
 const far = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1) + ' km' : Math.round(d).toLocaleString() + ' km';
 
 // ================= TV =================
-function host() {
-  let cfg = load('xq3-cfg', { off: [], places: [] }), S = load('xq3-host', null), send = null, map = null;
-  const persist = () => save('xq3-host', S);
+// "demo" is the practice run: its own questions, and nothing sent or saved.
+function host(demo = false) {
+  const quiz = demo ? DEMO : QUIZ;
+  let cfg = demo ? { off: [], places: [] } : load('xq3-cfg', { off: [], places: [] }), S = demo ? null : load('xq3-host', null), send = null, map = null;
+  const persist = () => demo || save('xq3-host', S);
   const qsOf = r => r.kind === 'map' ? [...r.qs, ...cfg.places] : r.qs;
 
+  function fresh(rounds) {
+    S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
+      if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
+      const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n };
+    }) })) };
+  }
   function setup() {
     $app.innerHTML = `<div class="row sp"><h1>Christmas Quiz</h1><div class="row">${S ? '<button class="alt" id="resume">Carry on with the last quiz</button>' : ''}<button class="alt" id="prac">Practise as a player</button><button id="go">Open the quiz</button></div></div><p class="note" id="msg" role="status">Set up on the laptop that’s connected to the TV.</p>
-    <div class="cols"><section class="panel"><h3>Rounds</h3>${QUIZ.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
+    <div class="cols"><section class="panel"><h3>Rounds</h3>${quiz.map(r => { const n = qsOf(r).length; return `<label class="check"><input type="checkbox" data-r="${r.id}" ${n && !cfg.off.includes(r.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span>${esc(r.name)}<br><small>${n ? `${n} question${n > 1 ? 's' : ''}` : r.kind === 'map' ? 'Add places on this page' : 'No questions yet'}</small></span></label>`; }).join('')}</section>
     <section class="panel"><h3>Where Am I?</h3><p>Your five places are already in. You can add more here.</p><label>Street View screenshot<input id="pf" type="file" accept="image/*"></label><label>Name of the place<input id="pn" placeholder="The bridge at Donaghmore"></label><p>Tap the map to mark where it is.</p><div class="map" id="pm"></div><button id="pa">Add this place</button>
     ${cfg.places.map((p, i) => `<div class="item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><button class="alt" data-d="${i}">Remove</button></div>`).join('')}</section></div>`;
     const msg = t => { $('msg').textContent = t; scrollTo(0, 0); };
@@ -92,13 +100,10 @@ function host() {
     };
     $('prac').onclick = () => { location.hash = 'practice'; };
     $('go').onclick = () => {
-      const rounds = QUIZ.filter(r => qsOf(r).length && !cfg.off.includes(r.id));
+      const rounds = quiz.filter(r => qsOf(r).length && !cfg.off.includes(r.id));
       if (!rounds.length) return msg('Choose at least one round.');
       if (S && !confirm('Start a new quiz? The last one’s players and scores will be cleared.')) return;
-      S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
-        if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
-        const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n };
-      }) })) };
+      fresh(rounds);
       persist(); start();
     };
     if (S) $('resume').onclick = start;
@@ -183,11 +188,11 @@ function host() {
     map?.remove(); map = null;
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q]; let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
-    const pic = () => { const p = qsOf(QUIZ.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
+    const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
-      <details><summary>Testing it on your own?</summary><div class="row"><button class="alt" id="bots">Add three pretend players</button><a href="${esc(joinURL())}" target="_blank" style="color:#fff">Open a player’s phone in a new tab</a></div></details>${local && !testRelay ? '<p>This copy is only on this computer, so phones can’t open it.</p>' : ''}</div></div>`;
+      ${demo ? '' : `<details><summary>Testing it on your own?</summary><div class="row"><button class="alt" id="bots">Add three pretend players</button><a href="${esc(joinURL())}" target="_blank" style="color:#fff">Open a player’s phone in a new tab</a></div></details>`}${local && !demo && !testRelay ? '<p>This copy is only on this computer, so phones can’t open it.</p>' : ''}</div></div>`;
     } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
@@ -201,12 +206,12 @@ function host() {
         const near = Object.entries(A).filter(([id]) => S.players[id]).map(([id, v]) => ({ id, d: km(v, Q.at) })).sort((a, b) => a.d - b.d);
         h = top + `<div class="${rev ? 'beside' : ''}"><div class="map tall" id="gm"></div>${rev ? `<div><h3>${esc(Q.name)}</h3><div class="who list">${near.map(x => `<span>${face(S.players[x.id])}<b>${esc(S.players[x.id].name)}</b>${far(x.d)}${pts[x.id] ? ` <mark>+${pts[x.id]}</mark>` : ''}</span>`).join('')}</div></div>` : ''}</div>`;
       } else h = top + `<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${rev && Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
-      if (none.length) h += `<p>No answer from ${none.join(', ')}.</p>`;
+      if (none.length) { const t = `No answer from ${none.join(', ')}.`; h = R.kind === 'map' ? h.replace('</p>', () => `. ${t}</p>`) : h + `<p>${t}</p>`; }
     } else {
       const t = table(s.r), fin = s.t === 'end', w = t.filter(x => x.v === t[0].v); next = fin ? '' : 'Next round';
       h = `<div class="mid" style="width:100%">${fin && t.length ? `<div class="crowd" style="justify-content:center">${w.map(p => `<div>${face(p)}</div>`).join('')}</div>` : ''}<h1>${fin ? t.length ? `${w.map(p => esc(p.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'}!` : 'That’s the quiz!' : 'Leaderboard'}</h1><div class="board ${t.length > 6 ? 'two' : ''}">${t.map(p => `<div class="${t[0].v && p.v === t[0].v ? 'lead' : ''}"><span>${1 + t.filter(x => x.v > p.v).length}</span><span class="row" style="flex-wrap:nowrap">${face(p)}<span>${esc(p.name)}${S.jokers[p.id] === s.r ? ' 🃏' : ''}</span></span><span>+${p.g}</span><span>${p.v}</span></div>`).join('')}</div></div>`;
     }
-    $app.innerHTML = h + `<div class="bar"><button class="alt" id="full">Full screen</button>${S.i >= 0 ? '<button class="alt" id="back">Back</button>' : '<button class="alt" id="quit">Setup</button>'}${next ? `<button id="next">${next}</button>` : ''}</div>`;
+    $app.innerHTML = h + `<div class="bar"><button class="alt" id="full">Full screen</button>${S.i >= 0 ? '<button class="alt" id="back">Back</button>' : demo ? '' : '<button class="alt" id="quit">Setup</button>'}${next ? `<button id="next">${next}</button>` : ''}</div>`;
     scrollTo(0, 0); crowd(); jokers();
     if (next) $('next').onclick = () => { if (s.t === 'lobby' && !people().length) $('count').textContent = 'Wait for at least one person to join first.'; else go(1); };
     if ($('back')) $('back').onclick = () => go(-1);
@@ -220,16 +225,16 @@ function host() {
       if (at.length) map.fitBounds(at, { padding: [60, 60], maxZoom: 16, animate: false });
     }
   }
-  const joinURL = () => location.origin + location.pathname + (testRelay ? location.search : '') + '#' + S.room + '.' + S.key;
+  const joinURL = () => demo ? location.origin + location.pathname + '#practice' : location.origin + location.pathname + (testRelay ? location.search : '') + '#' + S.room + '.' + S.key;
   async function start() {
     plan(); draw();
-    send = await connect(S.room, S.key, 'up', 'down', hear); window.xqJoin = joinURL();
+    send = await (demo ? toPhone : connect)(S.room, S.key, 'up', 'down', hear); window.xqJoin = joinURL();
     try { await navigator.wakeLock?.request('screen'); } catch {}
     document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); });
     setInterval(cast, 2000); setInterval(botsAnswer, 900);
     document.addEventListener('keydown', e => { if (e.target.closest('input,button,a,summary,.map')) return; if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); $('next')?.click(); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) $('back')?.click(); });
   }
-  setup();
+  if (demo) { fresh(quiz); start(); bots(); } else setup();
 }
 
 // ================= PHONE =================
@@ -296,37 +301,35 @@ function phone(room, key, link = connect) {
 }
 
 // ================= PRACTICE =================
-// The real phone screens, with a pretend TV that runs on this device and moves
-// on by itself. Nothing is sent or saved.
-async function pretendTV(room, key, hear, say, got) {
-  const R = { name: 'Practice round' }, qs = [
+// The real TV page runs in a frame above the real phone page, and the two talk
+// to each other inside this browser. You press Next, and pretend players join in.
+const DEMO = [
+  { id: 'demo', name: 'Practice Round', blurb: 'Three easy ones to get you going.', qs: [
     { q: 'What do people leave out for Santa?', o: ['Mince pies', 'Soup', 'A kebab', 'Cornflakes'] },
     { q: 'What colour is Rudolph’s nose?', o: ['Red', 'Blue', 'Green', 'Black'] },
-    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff'] }].map(q => ({ q: q.q, o: shuffle(q.o) }));
-  const steps = [{ t: 'lobby', tv: 'The QR code, with everyone’s faces popping up as they join.' }, { t: 'intro', r: 0, rname: R.name, tv: `Round 1: ${R.name}` },
-    ...qs.map((q, i) => ({ t: 'ask', id: '0.' + i, kind: 'choice', o: q.o, n: i + 1, of: 3, rname: R.name, tv: q.q })),
-    { t: 'over', tv: 'Everyone’s guesses, then the right answers, then the leaderboard.' }, { t: 'intro', r: 1, rname: 'Where Am I?', tv: 'Round 2: Where Am I?' },
-    { t: 'ask', id: '1.0', kind: 'map', n: 1, of: 1, rname: 'Where Am I?', tv: 'A Street View screenshot. For practice, find Donaghmore.' }, { t: 'end', tv: 'The winner!' }];
-  let i = 0, who = [], done = [], jokers = {}, seq = 0, timer = null;
-  const bar = document.createElement('div'); bar.className = 'tvbar'; document.body.prepend(bar);
-  const cast = () => got({ ...steps[i], seq: ++seq, in: who, done, jokers, kicked: [] });
-  const show = () => {
-    bar.innerHTML = `<p><b>On the TV:</b> ${esc(steps[i].tv)}</p><button class="alt" id="leave">Leave practice</button>`;
-    $('leave').onclick = () => { location.hash = ''; };
-    cast();
-  };
-  const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (i === steps.length - 1) return; i++; done = []; show(); if (['intro', 'over'].includes(steps[i].t)) later(6000); }, ms); };
-  show(); setInterval(cast, 1000);
-  return m => {
-    if (m.t === 'join' && !who.length) { who = [m.id]; cast(); later(3500); }
-    if (m.t === 'joker' && jokers[m.id] == null) { jokers = { [m.id]: m.r }; cast(); }
-    if (m.t === 'ans' && m.q === steps[i].id && !done.length) { done = [m.id]; cast(); later(3000); }
-  };
+    { q: 'What’s the snowman in Frozen called?', o: ['Olaf', 'Sven', 'Hans', 'Kristoff'] }] },
+  { id: 'demomap', name: 'Where Am I?', blurb: 'Find the place on your map. The closest pin gets the most points.', kind: 'map', qs: [
+    { q: 'Where am I?', name: 'Donaghmore', at: [54.5312, -6.8135], img: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1124 700"><path fill="#9cc7e6" d="M0 0h1124v700H0z"/><path fill="#5b8f4a" d="M0 400q300-90 600-20t524-30v350H0z"/><path fill="#555c60" d="M180 700l340-320h50l330 320z"/><path stroke="#fff" stroke-width="10" stroke-dasharray="50 40" d="M543 400v300"/><path fill="#777" d="M250 330h16v230h-16zM850 330h16v230h-16z"/><rect x="190" y="170" width="744" height="190" rx="18" fill="#fff" stroke="#222" stroke-width="8"/><text x="562" y="262" font-family="sans-serif" font-weight="700" font-size="80" text-anchor="middle">Donaghmore</text><text x="562" y="325" font-family="sans-serif" font-size="34" text-anchor="middle">The real round shows Street View here</text></svg>') }] }];
+const listen = (from, fn) => addEventListener('message', e => { if (e.source === from() && e.origin === location.origin) fn(e.data); });
+async function toPhone(room, key, hear, say, got) { listen(() => parent, got); return m => parent.postMessage(m, location.origin); }
+async function pretendTV(room, key, hear, say, got) {
+  const box = document.createElement('div'); box.className = 'tvbox';
+  box.innerHTML = `<div class="set"><iframe title="The TV screen" allow="fullscreen" src="${esc(location.pathname + location.search)}#practice-tv"></iframe></div>
+    <div class="row"><button class="alt" id="leave">Leave</button><b></b><button class="alt" id="tvback">Back</button><button id="tvnext">Next</button></div>`;
+  document.body.classList.add('practice'); document.body.prepend(box);
+  const set = box.firstElementChild, frame = set.firstElementChild, tv = id => frame.contentDocument?.getElementById(id);
+  const fit = () => { frame.style.transform = `scale(${set.clientWidth / 1280})`; }; fit(); new ResizeObserver(fit).observe(set);
+  const label = () => { const n = tv('next'); $('tvnext').textContent = n?.textContent || 'Next'; $('tvnext').disabled = !n; $('tvback').disabled = !tv('back'); };
+  $('leave').onclick = () => { location.hash = ''; };
+  for (const id of ['next', 'back']) $('tv' + id).onclick = () => { tv(id)?.click(); label(); };
+  listen(() => frame.contentWindow, m => { got(m); setTimeout(label); });
+  return m => frame.contentWindow?.postMessage(m, location.origin);
 }
 
 const m = location.hash.match(/^#([0-9a-f]{12})\.([0-9a-f]{32})$/);
 addEventListener('hashchange', () => location.reload());
 if (!window.isSecureContext) $app.innerHTML = '<h1>Open this page with https</h1><p>The link needs to start with https:// to work.</p>';
 else if (location.hash === '#practice') phone('practice', '', pretendTV);
+else if (location.hash === '#practice-tv' && parent !== window) host(true);
 else if (m) phone(m[1], m[2]); else host();
 }

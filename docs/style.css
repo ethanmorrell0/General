@@ -61,10 +61,14 @@ input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 .phone .opt.sel{box-shadow:0 0 0 6px #fff}.phone .opt{min-height:80px;font-size:23px}.phone #send{width:100%;min-height:60px;font-size:21px}
 .dots::after{content:"";animation:d 1.6s steps(4) infinite}@keyframes d{25%{content:"."}50%{content:".."}75%{content:"..."}}
 @media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
-.tvbar{position:sticky;top:0;z-index:5;background:var(--gold);color:var(--ink);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:16px}.tvbar button{flex:none;padding:6px 14px;min-height:44px}
 .map.tall{height:calc(100vh - 220px);min-height:300px}
 .beside{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}.beside h3{margin-bottom:10px}
 .who.list{flex-direction:column;flex-wrap:nowrap;gap:4px}.who.list span{padding:1px 12px 1px 2px;line-height:1.1}.who.list b{margin-right:auto}.who.list .face{width:33px;height:33px;border-width:2px}
 mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;font-weight:800}
 @media(max-width:760px){.beside{grid-template-columns:1fr}.beside .map.tall{height:50vh}}
 .look .pic{width:100%;height:calc(100vh - 220px);max-height:none;min-height:300px;object-fit:cover;object-position:50% 60%}.look .crowd{margin-top:14px;gap:10px 6px}.look .crowd>*{width:76px;font-size:13px;line-height:1.15}
+.tvbox{position:sticky;top:0;z-index:5;background:var(--ink);padding:8px;display:grid;gap:8px}.tvbox .row{flex-wrap:nowrap;gap:8px}.tvbox .row b{margin-right:auto;font-size:15px}.tvbox button{padding:6px 14px;min-height:44px;font-size:16px}
+.set{aspect-ratio:16/9;overflow:hidden;border-radius:8px;width:100%}.set iframe{width:1280px;height:720px;border:0;transform-origin:0 0;display:block}
+.practice main{min-height:0;padding-bottom:60px}.practice .phone .map{height:max(200px,calc(100dvh - 56vw - 270px))}.practice .phone{padding-top:14px;gap:12px}.practice .phone h2{font-size:21px}.tvbox button{white-space:nowrap}.practice .phone .opt{min-height:52px;padding-block:8px}
+@media(max-width:899px){.set iframe{pointer-events:none}.practice .phone .selfie,.practice .blank{width:110px;height:110px}}
+@media(min-width:900px){body.practice{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tvbox{padding:20px;gap:14px;min-height:100dvh;align-content:center}.practice .phone .map{height:58dvh}}
