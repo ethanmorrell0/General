@@ -68,7 +68,7 @@ const QUIZ = [
     { q: 'What’s the film?', film: 'The Grinch', clue: '💚🎁⛰️', o: ['The Grinch', 'The Polar Express', 'The Santa Clause', 'The Nightmare Before Christmas', 'The Muppet Christmas Carol', 'Arthur Christmas'], n: 'It came out in 2000.' }
   ] },
   { id: 'malachy', icon: '👴', name: 'The Malachy Hughes Round', blurb: 'What did Malachy say?', qs: [
-    { q: 'What’s the best Christmas present Granda ever got?', o: ['2 tins of beans with string', 'A packet of cigarettes', 'Bushmills and ginger ale', 'An orange and a bag of sweets', 'A Kelgar lorry', 'A bike'] },
+    { q: 'What’s the best Christmas present Granda ever got?', o: ['2 tins of beans', 'A packet of cigarettes', 'Bushmills and ginger ale', 'An orange and a bag of sweets', 'A Kelgar lorry', 'A bike'], n: 'They had holes in them and string over your feet, so you could walk on them.' },
     { q: 'What would Granda do with £1 million?', o: ['Go away on the Concorde', 'Share it out', 'Buy some cigarettes', 'Go on a world cruise', 'Put it in the bank', 'Buy a new jeep'], n: 'He might be waiting a while. It stopped flying in 2003.' },
     { q: 'How much does Granda think a turkey costs?', price: 25 },
     { q: 'What year does Granda think Kate was born?', year: 2021, n: 'Kate is actually 8.' },
