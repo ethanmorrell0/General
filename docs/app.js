@@ -246,7 +246,7 @@ function host(demo = false) {
 
   // The running order: ask every question, then go back over them, then scores.
   let steps = [];
-  const plan = () => { steps = []; S.rounds.forEach((R, r) => { steps.push({ t: 'intro', r }); R.qs.forEach((_, q) => steps.push({ t: 'ask', r, q })); steps.push({ t: 'over', r }); R.qs.forEach((_, q) => steps.push({ t: 'guesses', r, q }, { t: 'answer', r, q })); steps.push({ t: r === S.rounds.length - 1 ? 'end' : 'board', r }); }); };
+  const plan = () => { steps = [{ t: 'how' }]; S.rounds.forEach((R, r) => { steps.push({ t: 'intro', r }); R.qs.forEach((_, q) => steps.push({ t: 'ask', r, q })); steps.push({ t: 'over', r }); R.qs.forEach((_, q) => steps.push({ t: 'guesses', r, q }, { t: 'answer', r, q })); steps.push({ t: r === S.rounds.length - 1 ? 'end' : 'board', r }); }); };
   const cur = () => steps[S.i] || { t: 'lobby' };
   const qid = s => s.r + '.' + s.q;
   // A round can mix question types, so a question's own kind comes first.
@@ -332,6 +332,13 @@ function host(demo = false) {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
       ${demo ? '' : `<details><summary>Testing it on your own?</summary><div class="row"><button class="alt" id="bots">Add three pretend players</button><a href="${esc(joinURL())}" target="_blank" style="color:#fff">Open a player’s phone in a new tab</a></div></details>`}${local && !demo && !testRelay ? '<p>This copy is only on this computer, so phones can’t open it.</p>' : ''}</div></div>`;
+    } else if (s.t === 'how') {
+      next = 'Start round 1';
+      h = `<h1 class="howto">How it works</h1><div class="how">
+        <div><b>📱</b><h3>Answer on your phone</h3><p>Questions come up on the TV. Choose your answer on your phone and press Submit. You can’t change it after that.</p></div>
+        <div><b>🏆</b><h3>Score points</h3><p>A right answer gets 100. For years and maps, the closest gets 300, then 200, then 100. We’ll go through the answers after each round.</p></div>
+        <div><b>🃏</b><h3>Play your joker</h3><p>You have one joker. Play it on your phone just before a round starts, and it doubles your points for that whole round.</p></div></div>
+        <h2>The ${S.rounds.length} rounds</h2><div class="lineup">${S.rounds.map((x, i) => `<div><b>${quiz.find(y => y.id === x.id)?.icon || '🎄'}</b><span>${i + 1}. ${esc(x.name.replace(/^The | Round$/g, ''))}</span></div>`).join('')}</div>`;
     } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
@@ -407,7 +414,7 @@ function phone(room, key, link = connect) {
     if (heard && Date.now() - heard > 9000 && !$net.textContent) $net.textContent = 'Waiting for the TV. Keep this page open.';
   }
   function draw() {
-    const view = !me.joined ? 'join' : !M?.in.includes(me.id) ? 'joining' : M.t === 'ask' ? answered() ? 'sent' + M.id : 'ask' + M.id : M.t === 'lobby' ? 'lobby' : M.t === 'end' ? 'end' : M.t === 'intro' && (M.jokers[me.id] ?? joker) === M.r ? 'joked' + M.r : M.t === 'intro' && !Object.hasOwn(M.jokers, me.id) ? 'intro' + M.r : 'watch';
+    const view = !me.joined ? 'join' : !M?.in.includes(me.id) ? 'joining' : M.t === 'ask' ? answered() ? 'sent' + M.id : 'ask' + M.id : M.t === 'lobby' ? 'lobby' : M.t === 'end' ? 'end' : M.t === 'how' ? 'how' : M.t === 'intro' && (M.jokers[me.id] ?? joker) === M.r ? 'joked' + M.r : M.t === 'intro' && !Object.hasOwn(M.jokers, me.id) ? 'intro' + M.r : 'watch';
     if (view === sig) return; sig = view;
     map?.remove(); map = null; $app.className = 'phone';
     const wait = (a, b) => `<div class="mid"><img class="face selfie" src="${esc(me.pic)}" alt="Your selfie"><h1>${a}</h1><p class="note dots">${b}</p></div>`;
@@ -426,6 +433,7 @@ function phone(room, key, link = connect) {
     } else if (view === 'joining') $app.innerHTML = wait('Getting you in', 'Just a second');
     else if (view === 'lobby') $app.innerHTML = wait(`You’re in, ${esc(me.name)}`, 'Waiting for the quiz to start');
     else if (view.startsWith('sent')) $app.innerHTML = wait('Answer’s in', 'Waiting for the next question');
+    else if (view === 'how') $app.innerHTML = wait('Here’s how it works', 'Look at the TV. The first round is coming up');
     else if (view === 'end') $app.innerHTML = `<div class="mid"><img class="face selfie" src="${esc(me.pic)}" alt="Your selfie"><h1>That’s the quiz!</h1><p class="note">Happy Christmas, ${esc(me.name)}.</p></div>`;
     else if (view.startsWith('joked')) $app.innerHTML = wait('🃏 Joker played', 'Double points this round. Waiting for the first question');
     else if (view.startsWith('intro')) {
