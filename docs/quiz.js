@@ -25,12 +25,12 @@ const QUIZ = [
     { q: 'Which room is this picture in?', room: 'Gareth’s room', img: 'art/5.jpg' },
     { q: 'Which room is this picture in?', room: 'Miley suite', img: 'art/6.jpg' }
   ] },
-  { id: 'geography', name: 'Geography', blurb: 'Drop three pins on a world map, where closest gets 300 points, second 200, third 100. Then three quick questions for 100 each.', qs: [
+  { id: 'geography', name: 'Geography', blurb: 'Three pins on a world map, where closest gets 300 points, second 200, third 100. In between, three quick questions for 100 each.', qs: [
     { q: 'Where is Machu Picchu?', name: 'Machu Picchu, Peru', at: [-13.1631, -72.545], kind: 'world' },
-    { q: 'Where is Timbuktu?', name: 'Timbuktu, Mali', at: [16.7666, -3.0026], kind: 'world' },
-    { q: 'Where is Latvia?', name: 'Latvia', at: [56.88, 24.6], kind: 'world' },
     { q: 'What is the largest desert in the world?', o: ['Antarctica', 'Sahara', 'Arabian Desert', 'Gobi', 'Kalahari', 'Atacama'], n: 'A desert is anywhere with very little rain or snow. The Sahara is the largest hot one.' },
+    { q: 'Where is Timbuktu?', name: 'Timbuktu, Mali', at: [16.7666, -3.0026], kind: 'world' },
     { q: 'Counting overseas territories, which country has the most time zones?', o: ['France', 'Russia', 'United States', 'China', 'United Kingdom', 'Canada'], n: 'France has 12, thanks to its islands around the world. China has just one.' },
+    { q: 'Where is Latvia?', name: 'Latvia', at: [56.88, 24.6], kind: 'world' },
     { q: 'Which US state is closest to Africa?', o: ['Maine', 'Florida', 'North Carolina', 'New York', 'Massachusetts', 'Virginia'], n: 'Maine sticks out much further east than Florida does.' }
   ] },
   { id: 'kate', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [] },
