@@ -72,3 +72,6 @@ mark{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 9px;
 .practice main{min-height:0;padding-bottom:60px}.practice .phone .map{height:max(200px,calc(100dvh - 56vw - 270px))}.practice .phone{padding-top:14px;gap:12px}.practice .phone h2{font-size:21px}.tvbox button{white-space:nowrap}.practice .phone .opt{min-height:52px;padding-block:8px}
 @media(max-width:899px){.set iframe{pointer-events:none}.practice .phone .selfie,.practice .blank{width:110px;height:110px}}
 @media(min-width:900px){body.practice{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tvbox{padding:20px;gap:14px;min-height:100dvh;align-content:center}.practice .phone .map{height:58dvh}}
+.art{grid-template-columns:minmax(0,1fr) 440px;align-items:start}.art .pic{justify-self:center;max-height:calc(100vh - 220px);width:auto}.art .opts{grid-template-columns:1fr;gap:8px;margin-block:0!important}.art .opt{min-height:52px;padding:8px 16px;font-size:24px}.art .guess{gap:5px}.art .who{min-height:0;gap:5px}.art .who span{font-size:14px;padding:1px 9px 1px 1px}.art .who .face{width:28px;height:28px;border-width:2px}
+.art .note{margin-top:12px;font-size:19px}.art .crowd{margin-top:8px;gap:6px}.art .crowd>*{width:68px;font-size:12px;line-height:1.1}.art .crowd.small .face{width:48px;height:48px}
+@media(max-width:760px){.art{grid-template-columns:1fr}}

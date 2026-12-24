@@ -1,6 +1,6 @@
 // THE QUIZ. Eight rounds of five. In each question the FIRST option is the right
 // answer; the page shuffles them. "n" is an optional note shown with the answer.
-// A round with no questions yet is skipped. "Where am I?" needs a picture, the
+// "img" is an optional picture. A round with no questions yet is skipped. "Where am I?" needs a picture, the
 // place name and its position; more places can be added on the setup screen.
 const QUIZ = [
   { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
@@ -10,7 +10,7 @@ const QUIZ = [
     { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War'], n: 'So it really lasted 116 years.' },
     { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy'] }
   ] },
-  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'Get your best critic’s face on.', qs: [] },
+  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a painting from the house. Which room is it in?', qs: [] },
   { id: 'geography', name: 'Geography', blurb: 'From Lough Neagh to the far side of the world.', qs: [
     { q: 'Lough Neagh touches five of Northern Ireland’s six counties. Which one misses out?', o: ['Fermanagh', 'Down', 'Derry', 'Armagh'] },
     { q: 'What is the capital of Australia?', o: ['Canberra', 'Sydney', 'Melbourne', 'Perth'] },

@@ -78,7 +78,7 @@ function host(demo = false) {
   function fresh(rounds) {
     S = { room: rid(6), key: rid(16), i: -1, players: {}, kicked: [], ans: {}, jokers: {}, rounds: rounds.map(r => ({ id: r.id, name: r.name, blurb: r.blurb, kind: r.kind || 'choice', qs: qsOf(r).map((q, k) => {
       if (r.kind === 'map') return { q: q.q, place: k, name: q.name, at: q.at };
-      const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n };
+      const o = shuffle(q.o); return { q: q.q, o, a: o.indexOf(q.o[0]), n: q.n, img: q.img };
     }) })) };
   }
   function setup() {
@@ -189,6 +189,7 @@ function host(demo = false) {
     const s = cur(), R = S.rounds[s.r], Q = R?.qs[s.q]; let h, next = 'Next';
     const top = `<div><p class="note">${esc(R?.name)}, question ${s.q + 1} of ${R?.qs.length}</p><h2>${esc(Q?.q)}</h2></div>`;
     const pic = () => { const p = qsOf(quiz.find(x => x.id === R.id))[Q.place]; return p ? `<img class="pic" src="${esc(p.img)}" alt="The mystery place">` : ''; };
+    const art = Q?.img ? `<img class="pic" src="${esc(Q.img)}" alt="The picture for this question">` : '';
     if (s.t === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(joinURL()); qr.make(); next = 'Start the quiz';
       h = `<div class="lobby"><div class="tag">${qr.createSvgTag({ scalable: true, margin: 2 })}<p>Scan with your phone camera</p></div><div style="display:grid;gap:22px"><h1>Christmas Quiz</h1><p class="note" id="count"></p><div class="crowd" id="crowd"></div>
@@ -196,8 +197,8 @@ function host(demo = false) {
     } else if (s.t === 'intro') { next = 'First question'; h = `<div class="mid"><p class="note">Round ${s.r + 1} of ${S.rounds.length}</p><h1>${esc(R.name)}</h1><p class="note">${esc(R.blurb)}</p><p>Got a joker left? Play it on your phone now to double your points this round.</p><div class="crowd" id="jokers"></div></div>`; }
     else if (s.t === 'ask') {
       next = s.q + 1 < R.qs.length ? 'Next question' : 'Finish the round';
-      const who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
-      h = top + (R.kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : `<div class="mid" style="width:100%"><div class="opts">${Q.o.map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div></div>${who}`);
+      const opts = `<div class="opts">${(Q.o || []).map((o, i) => `<div class="opt">${optHTML(o, i)}</div>`).join('')}</div>`, who = '<p class="note" id="count"></p><div class="crowd small" id="crowd"></div>';
+      h = top + (R.kind === 'map' ? `<div class="beside look">${pic()}<div>${who}</div></div>` : Q.img ? `<div class="beside art">${art}<div>${opts}${who}</div></div>` : `<div class="mid" style="width:100%">${opts}</div>${who}`);
     } else if (s.t === 'over') { next = 'See the guesses'; h = `<div class="mid"><h1>That’s the round over</h1><p class="note">Let’s see what everyone said.</p></div>`; }
     else if (s.t === 'guesses' || s.t === 'answer') {
       const rev = s.t === 'answer', A = S.ans[qid(s)] || {}, pts = points(s.r, s.q); next = rev ? s.q + 1 < R.qs.length ? 'Next question' : 'See the leaderboard' : 'Show the answer';
@@ -205,7 +206,7 @@ function host(demo = false) {
       if (R.kind === 'map') {
         const near = Object.entries(A).filter(([id]) => S.players[id]).map(([id, v]) => ({ id, d: km(v, Q.at) })).sort((a, b) => a.d - b.d);
         h = top + `<div class="${rev ? 'beside' : ''}"><div class="map tall" id="gm"></div>${rev ? `<div><h3>${esc(Q.name)}</h3><div class="who list">${near.map(x => `<span>${face(S.players[x.id])}<b>${esc(S.players[x.id].name)}</b>${far(x.d)}${pts[x.id] ? ` <mark>+${pts[x.id]}</mark>` : ''}</span>`).join('')}</div></div>` : ''}</div>`;
-      } else h = top + `<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${rev && Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
+      } else h = top + `${art && `<div class="beside art">${art}`}<div class="opts" style="margin-block:auto">${Q.o.map((o, i) => `<div class="guess"><div class="opt ${rev ? i === Q.a ? 'right' : 'dim' : ''}">${optHTML(o, i, '', rev && i === Q.a ? '<i>✓</i>' : '')}</div><div class="who">${people().filter(([id]) => A[id] === i).map(([, p]) => `<span>${face(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>${art && '</div>'}${rev && Q.n ? `<p class="note">${esc(Q.n)}</p>` : ''}`;
       if (none.length) { const t = `No answer from ${none.join(', ')}.`; h = R.kind === 'map' ? h.replace('</p>', () => `. ${t}</p>`) : h + `<p>${t}</p>`; }
     } else {
       const t = table(s.r), fin = s.t === 'end', w = t.filter(x => x.v === t[0].v); next = fin ? '' : 'Next round';
