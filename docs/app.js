@@ -76,26 +76,38 @@ function clips(mode, fn) {
     open.onsuccess = () => { const db = open.result, t = db.transaction('clips', mode), q = fn(t.objectStore('clips')); t.oncomplete = () => { db.close(); yes(q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
   });
 }
-const getClip = song => clips('readonly', s => s.get(song)).catch(() => null);
-let ctx = null, playing = null;
-const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
-function hush() { try { playing?.stop(); } catch {} playing = null; }
+// Clips are held in memory once loaded, so a click can play one straight away.
+const held = {};
+const getClip = async song => held[song] ||= await clips('readonly', s => s.get(song)).catch(() => null);
+const tune = new Audio();
+const hush = () => tune.pause();
+// An ordinary WAV file, cut to exactly the length wanted, with a quick fade at the end.
+function wav({ rate, pcm }, secs) {
+  const n = Math.min(pcm.length, Math.round(rate * secs)), out = new DataView(new ArrayBuffer(44 + n * 2)), fade = Math.min(n, Math.round(rate * .03));
+  const text = (at, t) => [...t].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); text(36, 'data'); out.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, pcm[i] * Math.min(1, (n - i) / fade), true);
+  return new Blob([out], { type: 'audio/wav' });
+}
 async function playSong(song, secs) {
-  const a = audio(), c = await getClip(song); if (!c) return false;
-  hush(); const b = a.createBuffer(1, c.pcm.length, c.rate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = c.pcm[i] / 32767;
-  const n = a.createBufferSource(), g = a.createGain(), len = Math.min(secs, b.duration), at = a.currentTime + .03;
-  n.buffer = b; n.connect(g).connect(a.destination); g.gain.setValueAtTime(1, at + len - .03); g.gain.linearRampToValueAtTime(0, at + len); n.start(at, 0, len); playing = n; return true;
+  const c = held[song] || await getClip(song); if (!c) throw Error('no clip');
+  try { navigator.audioSession.type = 'playback'; } catch {}
+  hush(); URL.revokeObjectURL(tune.src); tune.src = URL.createObjectURL(wav(c, secs)); tune.volume = 1; tune.muted = false;
+  await tune.play();
 }
 async function saveClip(song, blob, mic) {
-  const b = await audio().decodeAudioData(await blob.arrayBuffer()), hop = Math.round(b.sampleRate / 100), x = new Float32Array(Math.min(b.length, b.sampleRate * 40));
+  const b = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer()), hop = Math.round(b.sampleRate / 100), x = new Float32Array(Math.min(b.length, b.sampleRate * 40));
   for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
   const loud = []; for (let i = 0; i + hop * 5 < x.length; i += hop) { let t = 0; for (let k = 0; k < hop * 5; k++) t += x[i + k] ** 2; loud.push(Math.sqrt(t / hop / 5)); }
   const top = loud.reduce((m, v) => Math.max(m, v), 0); if (top < .002) throw Error('silent');
   // On a recording, the first moment is the sound of the room, so start above that.
   const line = mic ? Math.min(top * .15, Math.max(top * .04, 3 * loud.slice(0, 25).reduce((t, v) => t + v, 0) / 25)) : top * .02;
-  const hit = loud.findIndex(v => v > line), from = hit > 0 ? (hit + 3) * hop : 0, // the sound enters at the end of that 50 ms
+  // It has to stay loud for a moment, so a tap or a bump doesn't count.
+  const on = loud.findIndex((v, i) => v > line && loud.slice(i, i + 30).filter(x => x > line).length > 20), hit = on < 0 ? loud.findIndex(v => v > line) : on, from = hit > 0 ? (hit + 3) * hop : 0, // the sound enters at the end of that 50 ms
     cut = x.subarray(from, from + b.sampleRate * CLIP), peak = cut.reduce((m, v) => Math.max(m, Math.abs(v)), .001);
-  await clips('readwrite', s => s.put({ rate: b.sampleRate, pcm: Int16Array.from(cut, v => v / peak * 30000) }, song));
+  const clip = { rate: b.sampleRate, pcm: Int16Array.from(cut, v => v / peak * 30000) };
+  await clips('readwrite', s => s.put(clip, song)); held[song] = clip;
 }
 
 // ================= TV =================
@@ -114,18 +126,19 @@ function host(demo = false) {
   }
   function songPanel() {
     const songs = quiz.flatMap(r => r.qs).map(q => q.song).filter(Boolean), box = $('songs'); if (!box) return;
-    box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button></div></div>`).join('');
+    box.innerHTML = songs.map((t, i) => `<div class="song" data-s="${i}"><b>${esc(t)}</b><span class="state"></span><div class="row"><button class="rec">Record</button><label class="file">Use a file<input type="file" accept="audio/*,video/mp4"></label><button class="alt hear" hidden>Listen</button><button class="alt hear all" hidden>Listen to it all</button></div></div>`).join('');
     let busy = null;
     box.querySelectorAll('.song').forEach((el, i) => {
       const t = songs[i], say = m => { el.querySelector('.state').textContent = m; }, rec = el.querySelector('.rec');
-      const look = async () => { const c = await getClip(t); say(c ? '✓ Ready' : 'No clip yet'); el.querySelector('.hear').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
-      const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); playSong(t, 1); } catch { await look(); say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } };
+      const look = async () => { const c = await getClip(t); say(c ? `✓ Ready, ${Math.round(c.pcm.length / c.rate)} seconds` : 'No clip yet'); el.querySelector('.hear').hidden = el.querySelector('.all').hidden = !c; rec.textContent = c ? 'Record again' : 'Record'; };
+      const keep = async (blob, mic) => { say('Saving…'); try { await saveClip(t, blob, mic); await look(); } catch { await look(); return say(mic ? 'No music heard. Turn it up and try again.' : 'That file couldn’t be read. Try an MP3.'); } listen(1); };
+      const listen = async secs => { try { await playSong(t, secs); say(secs > 1 ? 'Playing it all…' : 'Playing the first second…'); tune.onended = look; } catch (e) { say(e.name === 'NotAllowedError' ? '✓ Ready. Press Listen to hear it.' : `It wouldn’t play (${e.name}: ${e.message}).`); } };
       look();
-      el.querySelector('.hear').onclick = () => playSong(t, 1);
-      el.querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { audio(); keep(f, false); } };
+      el.querySelector('.hear').onclick = () => listen(1); el.querySelector('.all').onclick = () => listen(CLIP);
+      el.querySelector('input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { keep(f, false); } };
       rec.onclick = async () => {
         if (busy) return busy.el === el && busy.stop();
-        hush(); audio(); let mic; busy = { el, stop() {} };
+        hush(); let mic; busy = { el, stop() {} };
         try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { busy = null; return say('This browser needs permission to use the microphone.'); }
         const r = new MediaRecorder(mic), bits = []; let left = 20; const tick = () => say(`Recording. Play the song now. ${left}`), timer = setInterval(() => { if (--left <= 0) busy?.stop(); else tick(); }, 1000);
         r.ondataavailable = e => bits.push(e.data); r.onstop = () => { mic.getTracks().forEach(x => x.stop()); busy = null; keep(new Blob(bits, { type: r.mimeType }), true); };
@@ -275,7 +288,7 @@ function host(demo = false) {
     if ($('quit')) $('quit').onclick = () => location.reload();
     if ($('bots')) $('bots').onclick = bots;
     $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch(() => {}); };
-    if ($('play')) { const b = $('play'); b.onclick = () => playSong(Q.song, +b.dataset.secs); getClip(Q.song).then(c => { if (!c) { b.disabled = true; b.textContent = 'No clip on this device. Play the song from your phone.'; } }); }
+    if ($('play')) { const b = $('play'); b.onclick = () => playSong(Q.song, +b.dataset.secs).catch(e => { b.textContent = `It wouldn’t play (${e.name}). Press again.`; }); getClip(Q.song).then(c => { if (!c) { b.disabled = true; b.textContent = 'No clip on this device. Play the song from your phone.'; } }); }
     if ($('gm')) {
       map = makeMap($('gm')); const A = S.ans[qid(s)] || {}, at = [];
       for (const [id, v] of Object.entries(A)) if (S.players[id]) { at.push(v); L.marker(v, { icon: L.divIcon({ className: 'pin', html: face(S.players[id]), iconSize: [44, 44] }), title: S.players[id].name }).addTo(map); }
@@ -373,14 +386,14 @@ async function pretendTV(room, key, hear, say, got) {
   const set = box.firstElementChild, frame = set.firstElementChild, tv = id => frame.contentDocument?.getElementById(id);
   const fit = () => { frame.style.transform = `scale(${set.clientWidth / 1280})`; }; fit(); new ResizeObserver(fit).observe(set);
   const label = () => {
-    const w = frame.contentWindow, pick = $('tvround'); $('tvnext').disabled = !tv('next'); $('tvback').disabled = !tv('back'); $('tvplay').hidden = !tv('play'); $('tvplay').disabled = !!tv('play')?.disabled;
+    const w = frame.contentWindow, pick = $('tvround'); $('tvnext').disabled = !tv('next'); $('tvback').disabled = !tv('back'); $('tvplay').hidden = !tv('play'); $('tvplay').disabled = !!tv('play')?.disabled; if (tv('play')) getClip(tv('play').dataset.song);
     if (!w?.xqRounds) return;
     if (!pick.length) pick.innerHTML = '<option value="-1">Joining screen</option>' + w.xqRounds.map((n, i) => `<option value="${i}">${i + 1}. ${esc(n)}</option>`).join('');
     pick.value = w.xqRound();
   };
   $('tvround').onchange = e => { frame.contentWindow.xqJump(+e.target.value); label(); };
   $('leave').onclick = () => { location.hash = ''; };
-  $('tvplay').onclick = () => { const b = tv('play'); if (b) playSong(b.dataset.song, +b.dataset.secs); };
+  $('tvplay').onclick = () => { const b = tv('play'); if (b) playSong(b.dataset.song, +b.dataset.secs).catch(() => {}); };
   for (const id of ['next', 'back']) $('tv' + id).onclick = () => { tv(id)?.click(); label(); };
   listen(() => frame.contentWindow, m => { got(m); setTimeout(label); });
   return m => frame.contentWindow?.postMessage(m, location.origin);
