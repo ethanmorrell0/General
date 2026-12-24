@@ -4,7 +4,7 @@
 // place name and its position; more places can be added on the setup screen.
 // The art round: give each painting its "room" instead of options, and three wrong
 // rooms are picked at random from this list each time a quiz is opened.
-const ROOMS = ['Kitchen', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back door room', 'Bathroom', 'Granda’s bathroom'];
+const ROOMS = ['Kitchen', 'Back kitchen', 'Dining room', 'Living room', 'Pool room', 'Blue room', 'Gareth’s room', 'Bedroom hallway', 'Back living room', 'Miley suite', 'Granda’s room', 'Yellow room', 'Back door room', 'Bathroom', 'Granda’s bathroom'];
 const QUIZ = [
   { id: 'history', name: 'History', blurb: 'From ancient times to the moon landing.', qs: [
     { q: 'In what year did the Berlin Wall fall?', o: ['1989', '1985', '1987', '1991'] },
@@ -13,8 +13,13 @@ const QUIZ = [
     { q: 'Which war lasted from 1337 to 1453?', o: ['The Hundred Years’ War', 'The Thirty Years’ War', 'The Wars of the Roses', 'The Crimean War'], n: 'So it really lasted 116 years.' },
     { q: 'Which country gave the Statue of Liberty to the United States?', o: ['France', 'Britain', 'Spain', 'Italy'] }
   ] },
-  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a painting from the house. Which room is it in?', qs: [
-    { q: 'Which room is this painting in?', room: 'Bathroom', img: 'art/1.jpg' }
+  { id: 'eskragh', name: 'The Eskragh Art Round', blurb: 'You’ll see a picture from the walls of the house. Which room is it in?', qs: [
+    { q: 'Which room is this picture in?', room: 'Bathroom', img: 'art/1.jpg' },
+    { q: 'Which room is this picture in?', room: 'Blue room', img: 'art/2.jpg' },
+    { q: 'Which room is this picture in?', room: 'Back door room', img: 'art/3.jpg' },
+    { q: 'Which room is this picture in?', room: 'Back kitchen', img: 'art/4.jpg' },
+    { q: 'Which room is this picture in?', room: 'Gareth’s room', img: 'art/5.jpg' },
+    { q: 'Which room is this picture in?', room: 'Miley suite', img: 'art/6.jpg' }
   ] },
   { id: 'geography', name: 'Geography', blurb: 'From Lough Neagh to the far side of the world.', qs: [
     { q: 'Lough Neagh touches five of Northern Ireland’s six counties. Which one misses out?', o: ['Fermanagh', 'Down', 'Derry', 'Armagh'] },
