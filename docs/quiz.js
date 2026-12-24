@@ -52,10 +52,10 @@ const QUIZ = [
   ] },
   // The stills are added on the setup page and stay on that laptop. "clue" shows if there isn't one.
   { id: 'film', name: 'Film', blurb: 'Name the Christmas film from one picture. They get harder as you go.', qs: [
-    { q: 'What’s the film?', film: 'Home Alone', clue: '🏠👦🪤', o: ['Home Alone', 'Elf', 'The Grinch', 'The Polar Express', 'The Muppet Christmas Carol', 'Nativity!'], n: 'It came out in 1990.' },
+    { q: 'What’s the film?', film: 'Home Alone 2', clue: '👦🗽🕊️', o: ['Home Alone 2', 'Elf', 'The Grinch', 'The Polar Express', 'The Muppet Christmas Carol', 'Nativity!'], n: 'It came out in 1992.' },
     { q: 'What’s the film?', film: 'Elf', clue: '🧝🍝🗽', o: ['Elf', 'Fred Claus', 'The Santa Clause', 'Arthur Christmas', 'The Grinch', 'Bad Santa'], n: 'It came out in 2003.' },
     { q: 'What’s the film?', film: 'Love Actually', clue: '❤️✈️🪧', o: ['Love Actually', 'The Holiday', 'Bridget Jones’s Diary', 'Last Christmas', 'Four Christmases', 'The Family Stone'], n: 'It came out in 2003.' },
-    { q: 'What’s the film?', film: 'Jingle All the Way', clue: '👨‍👦🏃🤖', o: ['Jingle All the Way', 'Home Alone 2', 'The Santa Clause', 'Christmas with the Kranks', 'Deck the Halls', 'Fred Claus'], n: 'It came out in 1996.' },
+    { q: 'What’s the film?', film: 'Jingle All the Way', clue: '👨‍👦🏃🤖', o: ['Jingle All the Way', 'Jack Frost', 'The Santa Clause', 'Christmas with the Kranks', 'Deck the Halls', 'Fred Claus'], n: 'It came out in 1996.' },
     { q: 'What’s the film?', film: 'Scrooged', clue: '📺👻🚕', o: ['Scrooged', 'Die Hard', 'Gremlins', 'Trading Places', 'Christmas Vacation', 'The Muppet Christmas Carol'], n: 'It came out in 1988.' },
     { q: 'What’s the film?', film: 'The Shop Around the Corner', clue: '🏪💌👜', o: ['The Shop Around the Corner', 'It’s a Wonderful Life', 'Miracle on 34th Street', 'Holiday Inn', 'The Bishop’s Wife', 'Christmas in Connecticut'], n: 'It came out in 1940.' }
   ] },
