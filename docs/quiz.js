@@ -33,14 +33,13 @@ const QUIZ = [
     { q: 'Where is Latvia?', name: 'Latvia', at: [56.88, 24.6], kind: 'world' },
     { q: 'Which Irish county borders the most other counties?', o: ['Tipperary', 'Offaly', 'Meath', 'Galway', 'Cork', 'Tyrone'], n: 'It touches eight: Galway, Offaly, Laois, Kilkenny, Waterford, Cork, Limerick and Clare.' }
   ] },
-  // Kate and Malachy: "draft" only shows in practice. Move it into "qs", with the real answers, to put a round in the quiz.
-  { id: 'kate', icon: '💬', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [], draft: [
-    { q: 'What’s the best Christmas present Kate ever got?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'What would Kate do with £1 million?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'How much does Kate think a turkey costs?', price: 20, n: 'A stand-in answer for now.' },
-    { q: 'What year does Kate think Granda was born?', year: 1950, n: 'A stand-in answer for now.' },
-    { q: 'What does Kate want to be when she grows up?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] },
-    { q: 'What’s the naughtiest thing Kate has ever done?', o: ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6'] }
+  { id: 'kate', icon: '💬', name: 'The Kate Hughes Round', blurb: 'What did Kate say?', qs: [
+    { q: 'What’s the best Christmas present Kate ever got?', o: ['Squishies', 'A slime kit', 'A Barbie Dreamhouse', 'A trampoline', 'Roller skates', 'A Nintendo Switch'] },
+    { q: 'What would Kate do with £1 million?', o: ['Buy a phone, iPad, computer and PS5', 'Buy a house with a swimming pool', 'Go to Disneyland every week', 'Buy a pony and a big field', 'Buy a puppy and a kitten', 'Buy all the sweets in the shop'] },
+    { q: 'How much does Kate think a turkey costs?', price: 200 },
+    { q: 'What year does Kate think Granda was born?', year: 2026 },
+    { q: 'What does Kate want to be when she grows up?', o: ['An art teacher in the Holy Trinity', 'A hairdresser with my own shop', 'A vet for dogs and horses', 'A famous YouTuber', 'A pop star', 'A footballer for Tyrone'] },
+    { q: 'What’s the naughtiest thing Kate has ever done?', o: ['I hit Uncle Daryl', 'I cut my own hair', 'I drew all over the wall', 'I ate a whole selection box before breakfast', 'I opened a present early', 'I stayed up all night on the iPad'] }
   ] },
   { id: 'music', icon: '🎵', name: 'Music', blurb: 'You’ll hear the first second of a Christmas song. What is it?', qs: [
     { q: 'What’s the song?', song: 'All I Want for Christmas Is You', n: 'Mariah Carey, 1994.' },
